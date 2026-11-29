@@ -13,6 +13,8 @@ class MoocStorage {
     ),
     mOptions: MacOsOptions(
       accessibility: KeychainAccessibility.unlocked_this_device,
+      // TODO(macos-signing): Remove once macOS builds are signed with a
+      // Developer ID and `keychain-access-groups` is restored in entitlements.
       // Ad-hoc signed builds cannot use the data protection keychain.
       usesDataProtectionKeychain: false,
     ),

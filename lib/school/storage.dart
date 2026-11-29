@@ -14,6 +14,8 @@ const _secureStorage = FlutterSecureStorage(
   ),
   mOptions: MacOsOptions(
     accessibility: KeychainAccessibility.unlocked_this_device,
+    // TODO(macos-signing): Remove once macOS builds are signed with a
+    // Developer ID and `keychain-access-groups` is restored in entitlements.
     // Ad-hoc signed builds cannot use the data protection keychain.
     usesDataProtectionKeychain: false,
   ),
@@ -21,8 +23,11 @@ const _secureStorage = FlutterSecureStorage(
 
 const _credentialsKey = 'bitree.school.credentials';
 const _cookiePrefix = 'bitree.school.cookie.';
-// The macOS login keychain rejects readAll(), so cookie keys are listed in one
-// index item per network there.
+// TODO(macos-signing): Remove this cookie index workaround (through
+// `_deleteIndexedCookies`) and the `Platform.isMacOS` branches below once
+// macOS builds use the data protection keychain again. The macOS login
+// keychain rejects `readAll()`, so cookie keys are listed in one index item
+// per network there.
 const _cookieIndexPrefix = 'bitree.school.cookie-index.';
 
 Future<void> _indexQueue = Future.value();
@@ -136,6 +141,8 @@ class SchoolStorage {
   }
 
   Future<void> clearSession(SchoolNetwork network) async {
+    // TODO(macos-signing): Remove macOS branch once the login keychain
+    // workaround is removed.
     if (Platform.isMacOS) {
       await _accessStorage(() => _deleteIndexedCookies(network));
     } else {
@@ -147,6 +154,8 @@ class SchoolStorage {
   }
 
   Future<void> clear() async {
+    // TODO(macos-signing): Remove macOS branch once the login keychain
+    // workaround is removed.
     if (Platform.isMacOS) {
       await _accessStorage(() async {
         for (final network in SchoolNetwork.values) {
@@ -191,6 +200,8 @@ class _SecureCookieStorage implements Storage {
   @override
   Future<void> write(String key, String value) => _accessStorage(() {
     final storageKey = _key(key);
+    // TODO(macos-signing): Remove macOS index tracking once the login
+    // keychain workaround is removed.
     if (!Platform.isMacOS) {
       return _secureStorage.write(key: storageKey, value: value);
     }
