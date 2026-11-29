@@ -14,6 +14,8 @@ const _secureStorage = FlutterSecureStorage(
   ),
   mOptions: MacOsOptions(
     accessibility: KeychainAccessibility.unlocked_this_device,
+    // Ad-hoc signed builds cannot use the data protection keychain.
+    usesDataProtectionKeychain: false,
   ),
 );
 
