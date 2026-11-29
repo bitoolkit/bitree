@@ -21,6 +21,35 @@ const _secureStorage = FlutterSecureStorage(
 
 const _credentialsKey = 'bitree.school.credentials';
 const _cookiePrefix = 'bitree.school.cookie.';
+// The macOS login keychain rejects readAll(), so cookie keys are listed in one
+// index item per network there.
+const _cookieIndexPrefix = 'bitree.school.cookie-index.';
+
+Future<void> _indexQueue = Future.value();
+
+/// Runs index updates one at a time so that none of them is lost.
+Future<T> _withIndexLock<T>(Future<T> Function() operation) {
+  final result = _indexQueue.then((_) => operation());
+  _indexQueue = result.then<void>((_) {}, onError: (_) {});
+  return result;
+}
+
+String _cookieIndexKey(SchoolNetwork network) =>
+    '$_cookieIndexPrefix${network.name}';
+
+Future<Set<String>> _readCookieIndex(SchoolNetwork network) async {
+  final saved = await _secureStorage.read(key: _cookieIndexKey(network));
+  if (saved == null) return {};
+  return (jsonDecode(saved) as List<dynamic>).cast<String>().toSet();
+}
+
+Future<void> _deleteIndexedCookies(SchoolNetwork network) =>
+    _withIndexLock(() async {
+      for (final key in await _readCookieIndex(network)) {
+        await _secureStorage.delete(key: key);
+      }
+      await _secureStorage.delete(key: _cookieIndexKey(network));
+    });
 
 class SchoolCredentials {
   const SchoolCredentials({required this.username, required this.password});
@@ -107,16 +136,29 @@ class SchoolStorage {
   }
 
   Future<void> clearSession(SchoolNetwork network) async {
-    await _deleteWhere(
-      (key) => key.startsWith('$_cookiePrefix${network.name}.'),
-    );
+    if (Platform.isMacOS) {
+      await _accessStorage(() => _deleteIndexedCookies(network));
+    } else {
+      await _deleteWhere(
+        (key) => key.startsWith('$_cookiePrefix${network.name}.'),
+      );
+    }
     _cookies.remove(network);
   }
 
   Future<void> clear() async {
-    await _deleteWhere(
-      (key) => key == _credentialsKey || key.startsWith(_cookiePrefix),
-    );
+    if (Platform.isMacOS) {
+      await _accessStorage(() async {
+        for (final network in SchoolNetwork.values) {
+          await _deleteIndexedCookies(network);
+        }
+        await _secureStorage.delete(key: _credentialsKey);
+      });
+    } else {
+      await _deleteWhere(
+        (key) => key == _credentialsKey || key.startsWith(_cookiePrefix),
+      );
+    }
     _cookies.clear();
   }
 }
@@ -147,8 +189,24 @@ class _SecureCookieStorage implements Storage {
       _accessStorage(() => _secureStorage.read(key: _key(key)));
 
   @override
-  Future<void> write(String key, String value) =>
-      _accessStorage(() => _secureStorage.write(key: _key(key), value: value));
+  Future<void> write(String key, String value) => _accessStorage(() {
+    final storageKey = _key(key);
+    if (!Platform.isMacOS) {
+      return _secureStorage.write(key: storageKey, value: value);
+    }
+
+    return _withIndexLock(() async {
+      final index = await _readCookieIndex(network);
+      // Index first: an extra entry is harmless, a missing one is never deleted.
+      if (index.add(storageKey)) {
+        await _secureStorage.write(
+          key: _cookieIndexKey(network),
+          value: jsonEncode(index.toList()),
+        );
+      }
+      await _secureStorage.write(key: storageKey, value: value);
+    });
+  });
 
   @override
   Future<void> delete(String key) =>
