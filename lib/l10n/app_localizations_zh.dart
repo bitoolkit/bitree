@@ -2667,6 +2667,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAgendaEventInfoBarDescription => '开启显示左侧信息栏，关闭使用方框样式。';
 
   @override
+  String get settingsAgendaLaneCompaction => '时间轴泳道折叠';
+
+  @override
+  String get settingsAgendaLaneCompactionDescription =>
+      '横向平移时平滑折叠最低可见卡片下方的空泳道；关闭后所有泳道保持固定高度。';
+
+  @override
   String releaseVersion(String channel, String version) {
     return '$channel $version';
   }

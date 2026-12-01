@@ -2794,6 +2794,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show details on the left when on, or inside event and exam boxes when off.';
 
   @override
+  String get settingsAgendaLaneCompaction => 'Timeline lane compaction';
+
+  @override
+  String get settingsAgendaLaneCompactionDescription =>
+      'Collapse empty lanes below the lowest visible card while panning; '
+      'when off, every lane keeps a fixed height.';
+
+  @override
   String releaseVersion(String channel, String version) {
     return '$channel $version';
   }

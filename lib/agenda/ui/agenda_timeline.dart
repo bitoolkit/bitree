@@ -109,9 +109,6 @@ class _AgendaTimelineState extends State<AgendaTimeline>
   bool? _cachedEventInfoBar;
   Duration? _cachedMinimumEventSpan;
   Duration? _cachedDeadlineCardSpan;
-  double? _cachedCellWidth;
-  double? _cachedFontScale;
-  Locale? _cachedLocale;
   double? _cachedZoom;
   AgendaTimelineLayout? _laneLayout;
   List<AgendaTimelinePlacement> _cachedPlacements = const [];
@@ -146,65 +143,13 @@ class _AgendaTimelineState extends State<AgendaTimeline>
     return sum;
   }
 
-  Map<String, double> _measureEventInfoDays(
-    BuildContext context,
-    double cellWidth,
-    int layoutDays,
-  ) {
-    final l10n = context.l10n;
-    final textScaler = MediaQuery.textScalerOf(context);
-    final baseStyle = DefaultTextStyle.of(context).style;
-    final scaledCap = 3.25 * math.min(_fontScale, 1.35);
-    final maxPaintedDays = layoutDays < 3
-        ? math.min(layoutDays - 0.25, scaledCap)
-        : scaledCap;
-    final minPaintedDays = math.min(maxPaintedDays, 1.5);
-
-    double measureText(String text, double fontSize) {
-      var maxWidth = 0.0;
-      for (final line in text.split('\n')) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: line,
-            style: baseStyle.copyWith(
-              fontSize: fontSize,
-              height: 1.2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          textScaler: textScaler,
-          textDirection: TextDirection.ltr,
-        )..layout();
-        maxWidth = math.max(maxWidth, painter.width);
-        painter.dispose();
-      }
-      return maxWidth;
-    }
-
-    final result = <String, double>{};
-    for (final entry in widget.entries) {
-      if (entry.deleted || entry.isDeadline) continue;
-      final titleWidth = measureText(localizedAgendaTitle(l10n, entry), 14);
-      final captionWidth = measureText(agendaTimelineCaption(l10n, entry), 12);
-      final desiredPx = math.max(titleWidth, captionWidth) + 20;
-      final paintedDays = (desiredPx / cellWidth)
-          .clamp(minPaintedDays, maxPaintedDays)
-          .toDouble();
-      result[entry.id] = paintedDays;
-    }
-    return result;
-  }
-
   List<AgendaTimelinePlacement> _layout(
-    BuildContext context,
-    double cellWidth,
     Duration minimumEventSpan,
     Duration deadlineCardSpan,
   ) {
     final cutoff = widget.controller.settings.deadlineCutoff.value;
     final layoutDays = widget.controller.settings.agendaLayoutDays.value;
     final eventInfoBar = widget.controller.settings.agendaEventInfoBar.value;
-    final locale = Localizations.maybeLocaleOf(context);
     final entriesChanged = !identical(_cachedEntries, widget.entries);
     final structure = _structureOf(widget.entries);
     if (_laneLayout == null ||
@@ -213,9 +158,6 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         _cachedEventInfoBar != eventInfoBar ||
         _cachedMinimumEventSpan != minimumEventSpan ||
         _cachedDeadlineCardSpan != deadlineCardSpan ||
-        _cachedCellWidth != cellWidth ||
-        _cachedFontScale != _fontScale ||
-        _cachedLocale != locale ||
         (entriesChanged && structure != _cachedStructureHash)) {
       _cachedEntries = widget.entries;
       _cachedStructureHash = structure;
@@ -224,14 +166,8 @@ class _AgendaTimelineState extends State<AgendaTimeline>
       _cachedEventInfoBar = eventInfoBar;
       _cachedMinimumEventSpan = minimumEventSpan;
       _cachedDeadlineCardSpan = deadlineCardSpan;
-      _cachedCellWidth = cellWidth;
-      _cachedFontScale = _fontScale;
-      _cachedLocale = locale;
       _cachedZoom = null;
       _plainCards.clear();
-      final eventInfoDays = eventInfoBar
-          ? _measureEventInfoDays(context, cellWidth, layoutDays)
-          : const <String, double>{};
       // Re-snapshot the live priorities with the current clock.
       _laneLayout = AgendaTimelineLayout(
         widget.entries.map((entry) => entry.withDeadlineCutoff(cutoff)),
@@ -240,7 +176,6 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         now: widget.now,
         layoutDays: layoutDays,
         reserveEventInformation: eventInfoBar,
-        eventInfoDays: eventInfoDays,
       );
     } else if (entriesChanged) {
       // A status-only edit while staying on the page: adopt the new entry
@@ -267,6 +202,9 @@ class _AgendaTimelineState extends State<AgendaTimeline>
     widget.controller.settings.deadlineCutoff.addListener(_settingsChanged);
     widget.controller.settings.agendaLayoutDays.addListener(_settingsChanged);
     widget.controller.settings.agendaEventInfoBar.addListener(_settingsChanged);
+    widget.controller.settings.agendaLaneCompaction.addListener(
+      _settingsChanged,
+    );
     _horizontalFling = AnimationController.unbounded(vsync: this)
       ..addListener(_tickHorizontal);
   }
@@ -375,9 +313,15 @@ class _AgendaTimelineState extends State<AgendaTimeline>
       oldWidget.controller.settings.agendaEventInfoBar.removeListener(
         _settingsChanged,
       );
+      oldWidget.controller.settings.agendaLaneCompaction.removeListener(
+        _settingsChanged,
+      );
       widget.controller.settings.deadlineCutoff.addListener(_settingsChanged);
       widget.controller.settings.agendaLayoutDays.addListener(_settingsChanged);
       widget.controller.settings.agendaEventInfoBar.addListener(
+        _settingsChanged,
+      );
+      widget.controller.settings.agendaLaneCompaction.addListener(
         _settingsChanged,
       );
       _cachedEntries = null;
@@ -439,6 +383,9 @@ class _AgendaTimelineState extends State<AgendaTimeline>
       _settingsChanged,
     );
     widget.controller.settings.agendaEventInfoBar.removeListener(
+      _settingsChanged,
+    );
+    widget.controller.settings.agendaLaneCompaction.removeListener(
       _settingsChanged,
     );
     _horizontalFling.dispose();
@@ -504,12 +451,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
           microseconds: (_minimumEventWidth / baseline * _microsecondsPerHour)
               .ceil(),
         );
-        final placements = _layout(
-          context,
-          cellWidth,
-          minimumEventSpan,
-          deadlineCardSpan,
-        );
+        final placements = _layout(minimumEventSpan, deadlineCardSpan);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -834,17 +776,33 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         placementsInTime.add(placement);
       }
     }
-    final featherSpan = Duration(
-      microseconds: (cellWidth * 0.75 / pixelsPerHour * _microsecondsPerHour)
-          .round(),
-    );
-    final compacted = compactTimelineLanes(
-      placements,
-      left: left,
-      right: right,
-      featherSpan: featherSpan,
-      laneHeight: laneHeight,
-    );
+    final CompactedTimelineLanes compacted;
+    if (widget.controller.settings.agendaLaneCompaction.value) {
+      final featherSpan = Duration(
+        microseconds: (cellWidth * 0.75 / pixelsPerHour * _microsecondsPerHour)
+            .round(),
+      );
+      compacted = compactTimelineLanes(
+        placements,
+        left: left,
+        right: right,
+        featherSpan: featherSpan,
+        laneHeight: laneHeight,
+      );
+    } else {
+      // Developer opt-out: every lane keeps its full height.
+      var laneCount = 0;
+      for (final placement in placements) {
+        if (placement.lane + 1 > laneCount) laneCount = placement.lane + 1;
+      }
+      compacted = CompactedTimelineLanes(
+        laneTops: [
+          for (var lane = 0; lane < laneCount; lane++) lane * laneHeight,
+        ],
+        laneWeights: List<double>.filled(laneCount, 1.0),
+        totalHeight: laneCount * laneHeight,
+      );
+    }
     final painter = _TimelineGridPainter(
       center: _center,
       now: widget.now,
@@ -938,7 +896,6 @@ class _AgendaTimelineState extends State<AgendaTimeline>
                                         context,
                                         placement,
                                         width,
-                                        cellWidth,
                                         pixelsPerHour,
                                         laneHeight,
                                         compacted.laneTops[placement.lane] + 12,
@@ -980,13 +937,18 @@ class _AgendaTimelineState extends State<AgendaTimeline>
     BuildContext context,
     AgendaTimelinePlacement placement,
     double width,
-    double cellWidth,
     double pixelsPerHour,
     double laneHeight,
     double top,
   ) {
     final entry = placement.entry;
-    final cardWidth = cellWidth * placement.paintedWidthDays;
+    final cellWidth = (width / 5).clamp(80.0, 140.0).toDouble() * .6;
+    final deadlineWidth =
+        cellWidth *
+        (entry.effectiveLayoutDays(
+              widget.controller.settings.agendaLayoutDays.value,
+            ) -
+            .25);
     double x(DateTime time) =>
         width / 2 +
         time.difference(_center).inMicroseconds /
@@ -996,7 +958,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         widget.controller.settings.agendaEventInfoBar.value) {
       final start = x(entry.startsAt);
       final end = x(entry.endsAt!);
-      final informationLeft = start - cardWidth;
+      final informationLeft = start - deadlineWidth;
       final left = math.max(0.0, informationLeft);
       final right = math.min(width, end);
       return Positioned(
@@ -1008,7 +970,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         child: EventTimelineEntry(
           entry: entry,
           now: widget.now,
-          informationWidth: cardWidth,
+          informationWidth: deadlineWidth,
           geometry: EventTimelineGeometry(
             informationLeft: informationLeft - left,
             startX: start - left,
@@ -1022,7 +984,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
     if (entry.hasDeadlineCutoff) {
       final effective = x(entry.dueAt);
       final real = x(entry.realDueAt);
-      final bodyLeft = effective - cardWidth;
+      final bodyLeft = effective - deadlineWidth;
       // The extension may be enormous in time coordinates. Only allocate its
       // intersection with this viewport, while retaining the body's true origin.
       final left = math.max(0.0, bodyLeft);
@@ -1036,8 +998,8 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         child: AgendaTimelineEntry(
           entry: entry,
           now: widget.now,
-          barWidth: cardWidth,
-          deadlineWidth: cardWidth,
+          barWidth: deadlineWidth,
+          deadlineWidth: deadlineWidth,
           adjustedGeometry: AdjustedDeadlineGeometry(
             bodyLeft: bodyLeft - left,
             effectiveX: effective - left,
@@ -1051,15 +1013,15 @@ class _AgendaTimelineState extends State<AgendaTimeline>
     // A start-only deadline keeps the usual painted width but grows rightwards
     // from its opening time, so its right edge is derived instead of its left.
     final actualRight = entry.isDeadline && entry.startOnly
-        ? x(placement.start) + cardWidth
+        ? x(placement.start) + deadlineWidth
         : x(placement.layoutEnd);
     final actualLeft = entry.isDeadline
-        ? actualRight - cardWidth
+        ? actualRight - deadlineWidth
         : x(placement.start);
     // Crop long ordinary events before creating widgets; no huge canvas/boxes.
     final left = entry.isDeadline ? actualLeft : math.max(0.0, actualLeft);
     final barWidth = entry.isDeadline
-        ? cardWidth
+        ? deadlineWidth
         : math.max(0.0, math.min(width, actualRight) - left);
     final tapWidth = math.max(24.0, barWidth);
     var card = _plainCards[entry.id];
@@ -1067,12 +1029,12 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         card.entry != entry ||
         card.now != widget.now ||
         card.barWidth != barWidth ||
-        card.deadlineWidth != cardWidth) {
+        card.deadlineWidth != deadlineWidth) {
       card = AgendaTimelineEntry(
         entry: entry,
         now: widget.now,
         barWidth: barWidth,
-        deadlineWidth: cardWidth,
+        deadlineWidth: deadlineWidth,
         onTap: () => showAgendaEntry(context, widget.controller.agenda, entry),
       );
       _plainCards[entry.id] = card;

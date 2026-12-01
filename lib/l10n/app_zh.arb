@@ -786,5 +786,7 @@
   "agendaLayoutDaysRange": "请输入 1–30 的整数",
   "settingsAgendaEventInfoBar": "日程与考试信息栏",
   "settingsAgendaEventInfoBarDescription": "开启显示左侧信息栏，关闭使用方框样式。",
+  "settingsAgendaLaneCompaction": "时间轴泳道折叠",
+  "settingsAgendaLaneCompactionDescription": "横向平移时平滑折叠最低可见卡片下方的空泳道；关闭后所有泳道保持固定高度。",
   "releaseVersion": "{channel} {version}"
 }
