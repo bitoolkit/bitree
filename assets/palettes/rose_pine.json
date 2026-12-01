@@ -1,0 +1,14 @@
+{
+  "name": "Rosé Pine",
+  "brightness": "dark",
+  "primary": "#EBBCBA",
+  "base": "#191724",
+  "text": "#E0DEF4",
+  "northTeaching": "#9CCFD8",
+  "wencui": "#8CC8B8",
+  "southScience": "#F6C177",
+  "eastFacilities": "#C4A7E7",
+  "southEngineering": "#EB6F92",
+  "neutral": "#908CAA",
+  "agenda": "#C4A7E7"
+}

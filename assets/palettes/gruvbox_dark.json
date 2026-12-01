@@ -1,0 +1,14 @@
+{
+  "name": "Gruvbox",
+  "brightness": "dark",
+  "primary": "#FABD2F",
+  "base": "#282828",
+  "text": "#FBF1C7",
+  "northTeaching": "#83A598",
+  "wencui": "#B8BB26",
+  "southScience": "#FABD2F",
+  "eastFacilities": "#D3869B",
+  "southEngineering": "#FE8019",
+  "neutral": "#BDAE93",
+  "agenda": "#8EC07C"
+}

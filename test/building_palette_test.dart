@@ -179,7 +179,6 @@ void main() {
         ...testPalettes().values,
         lightTestPalette(),
       ]) {
-        final paletteName = palette?.name;
         final widgetColors = palette?.widgetColors ?? <String, List<int>>{};
         if (palette == null) {
           expect(widgetColors, isEmpty);
@@ -192,15 +191,7 @@ void main() {
               'surface',
             ]),
           );
-          expect(widgetColors['surface']!.first, switch (palette.name) {
-            'Mocha' => 0xFF1E1E2E,
-            'Macchiato' => 0xFF24273A,
-            'Frappé' => 0xFF303446,
-            'Latte' => 0xFFEFF1F5,
-            'Slate Blue' =>
-              palette.brightness == Brightness.dark ? 0xFF101216 : 0xFFFFFFFF,
-            _ => 0xFFF8F8F8,
-          });
+          expect(widgetColors['surface']!.first, palette.baseColor.toARGB32());
         }
         for (final brightness in Brightness.values) {
           final originalTheme = bitreeTheme(brightness);
@@ -264,36 +255,9 @@ void main() {
                       expect(colors.text, Color(building.dark.text));
                       expect(colors.accent, Color(building.dark.accent));
                     } else {
-                      expect(
-                        colors.text,
-                        Color(switch (paletteName) {
-                          'Mocha' => 0xFFCDD6F4,
-                          'Macchiato' => 0xFFCAD3F5,
-                          'Frappé' => 0xFFC6D0F5,
-                          'Latte' => 0xFF4C4F69,
-                          'Slate Blue' =>
-                            brightness == Brightness.dark
-                                ? 0xFFECEFF4
-                                : 0xFF14171D,
-                          _ => 0xFF242424,
-                        }),
-                      );
-                      if (building.area == CampusArea.wencui) {
-                        expect(
-                          colors.accent,
-                          Color(switch (paletteName) {
-                            'Mocha' => 0xFFA6E3A1,
-                            'Macchiato' => 0xFFA6DA95,
-                            'Frappé' => 0xFFA6D189,
-                            'Latte' => 0xFF40A02B,
-                            'Slate Blue' =>
-                              brightness == Brightness.dark
-                                  ? 0xFF68CB9E
-                                  : 0xFF1A7350,
-                            _ => 0xFF336633,
-                          }),
-                        );
-                      }
+                      final expected = palette!.colorsFor(building.area);
+                      expect(colors.text, Color(expected.text));
+                      expect(colors.accent, Color(expected.accent));
                     }
                     for (final (foreground, background) in [
                       (colors.text, colors.fill),

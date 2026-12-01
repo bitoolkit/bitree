@@ -1,0 +1,14 @@
+{
+  "name": "Everforest",
+  "brightness": "dark",
+  "primary": "#A7C080",
+  "base": "#2D353B",
+  "text": "#EFE8D6",
+  "northTeaching": "#7FBBB3",
+  "wencui": "#A7C080",
+  "southScience": "#DBBC7F",
+  "eastFacilities": "#D699B6",
+  "southEngineering": "#E69875",
+  "neutral": "#9DA9A0",
+  "agenda": "#83C092"
+}

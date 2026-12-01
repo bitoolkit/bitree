@@ -18,13 +18,14 @@
 }
 ```
 
-所有字段均必填。`name` 为非空字符串，`brightness` 只接受 `light` 或 `dark`，所有颜色只接受不透明的 `#RRGGBB` 格式（大小写均可）。`brightness` 表示配色适用的模式，导入文件不会切换应用的明暗模式。
+除可选的 `primary` 外，其余字段均必填（未提供 `primary` 时默认复用 `northTeaching` 作为应用主色）。`name` 为非空字符串，`brightness` 只接受 `light` 或 `dark`，所有颜色只接受不透明的 `#RRGGBB` 格式（大小写均可）。`brightness` 表示配色适用的模式，导入文件不会切换应用的明暗模式。
 
 | 字段 | 用途 |
 | --- | --- |
 | `base` | 应用页面底面以及课程、普通日程混色的基础色 |
 | `text` | 页面正文与课程、日程块文字颜色 |
-| `northTeaching` | 应用主色与北部教学区课程强调色 |
+| `primary`（可选） | 应用全局主色（按钮、高亮等）；省略时沿用 `northTeaching` |
+| `northTeaching` | 北部教学区课程强调色 |
 | `wencui` | 文萃楼课程强调色 |
 | `southScience` | 南部理学区课程强调色 |
 | `eastFacilities` | 东部设施区课程强调色 |
@@ -36,6 +37,6 @@
 
 浅色和深色模式分别保存所选配色。导入成功后自动选中对应模式的配色；应用内保存完整内容，可以移动或删除原文件。导入失败或取消选择文件会保留原选择。每个自定义配色旁有删除按钮；删除正在使用的配色后，该模式恢复为默认。内置配色无法删除。
 
-默认配色为经典铜色主题；内置浅色配色包含 `Slate Blue` 与 Catppuccin `Latte`，内置深色配色包含 `Slate Blue` 与 Catppuccin `Mocha`、`Macchiato`、`Frappé`。
+默认配色为经典铜色主题；内置浅色配色包含 `Slate Blue`、`Latte`、`Nord`、`Rosé Pine Dawn`、`Tokyo Night Day`、`Everforest`、`Gruvbox`、`Solarized`，内置深色配色包含 `Slate Blue`、`Mocha`、`Macchiato`、`Frappé`、`Nord`、`Rosé Pine`、`Tokyo Night`、`Everforest`、`Gruvbox`、`Solarized`。
 
 选中调色板后会同时切换应用全局主题（页面背景、导航底面、主色、按钮与文字）以及课程和普通日程块；主页考试、时间轴平台来源色和逾期 DDL 错误色沿用原有语义规则。Android 12+ 启用全局系统调色板且系统提供可用颜色时，系统颜色优先；Android 小组件独立的系统课程配色开关同样具有优先级。

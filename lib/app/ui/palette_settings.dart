@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../ui/app_menu_anchor.dart';
 import '../../ui/app_menu_trigger.dart';
 import '../../ui/app_notice.dart';
+import '../../ui/theme.dart';
 import '../settings_controller.dart';
 
 class PaletteSettings extends StatefulWidget {
@@ -47,20 +48,28 @@ class _PaletteSettingsState extends State<PaletteSettings> {
     final l10n = context.l10n;
     final settings = widget.settings;
     final selected = settings.paletteIdFor(brightness);
-    final choices = <String?, String>{
-      null: l10n.defaultPalette,
-      for (final entry in settings.palettesFor(brightness).entries)
-        entry.key: entry.value.name,
-    };
+    final defaultScheme = bitreeTheme(brightness).colorScheme;
+    final palettes = settings.palettesFor(brightness);
+    final choices = <(String?, String, Color, Color)>[
+      (null, l10n.defaultPalette, defaultScheme.surface, defaultScheme.primary),
+      for (final entry in palettes.entries)
+        (
+          entry.key,
+          entry.value.name,
+          entry.value.baseColor,
+          entry.value.primaryColor,
+        ),
+    ];
     return LayoutBuilder(
       builder: (context, constraints) => AppMenuAnchor(
         menuWidth: constraints.maxWidth,
         menuChildren: [
-          for (final entry in choices.entries)
+          for (final (id, name, base, primary) in choices)
             AppMenuItemButton(
-              selected: selected == entry.key,
-              onPressed: () => settings.setCoursePalette(brightness, entry.key),
-              child: Text(entry.value),
+              leadingIcon: _PaletteDots(base: base, primary: primary),
+              selected: selected == id,
+              onPressed: () => settings.setCoursePalette(brightness, id),
+              child: Text(name),
             ),
         ],
         builder: (context, menu, isOpen) => ListTile(
@@ -114,4 +123,30 @@ class _PaletteSettingsState extends State<PaletteSettings> {
         ),
     ],
   );
+}
+
+class _PaletteDots extends StatelessWidget {
+  const _PaletteDots({required this.base, required this.primary});
+
+  final Color base;
+  final Color primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = Theme.of(context).colorScheme.outlineVariant
+        .withValues(alpha: 0.9);
+    Widget dot(Color color) => Container(
+      width: 11,
+      height: 11,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: border),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [dot(base), const SizedBox(width: 4), dot(primary)],
+    );
+  }
 }

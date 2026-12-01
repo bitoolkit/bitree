@@ -69,6 +69,15 @@ void main() {
           throwsFormatException,
         );
       }
+      expect(
+        () => CoursePalette.fromJson({...mocha.toJson(), 'primary': 'bad'}),
+        throwsFormatException,
+      );
+      expect(
+        CoursePalette.fromJson({...mocha.toJson(), 'primary': '#A7C080'})
+            .primaryColor,
+        const Color(0xFFA7C080),
+      );
       for (final value in [
         '#AA112233',
         '#123',

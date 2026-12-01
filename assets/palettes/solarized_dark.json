@@ -1,0 +1,14 @@
+{
+  "name": "Solarized",
+  "brightness": "dark",
+  "primary": "#4BC0B6",
+  "base": "#002B36",
+  "text": "#E3ECEC",
+  "northTeaching": "#4CA6E8",
+  "wencui": "#96B324",
+  "southScience": "#D6A222",
+  "eastFacilities": "#9A9FE8",
+  "southEngineering": "#E37245",
+  "neutral": "#93A1A1",
+  "agenda": "#4BC0B6"
+}

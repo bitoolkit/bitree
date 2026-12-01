@@ -1,0 +1,14 @@
+{
+  "name": "Nord",
+  "brightness": "dark",
+  "primary": "#88C0D0",
+  "base": "#2E3440",
+  "text": "#F2F5F9",
+  "northTeaching": "#81A1C1",
+  "wencui": "#A3BE8C",
+  "southScience": "#EBCB8B",
+  "eastFacilities": "#B48EAD",
+  "southEngineering": "#D08770",
+  "neutral": "#A9B5C9",
+  "agenda": "#88C0D0"
+}

@@ -34,15 +34,20 @@ class CoursePalette {
       'dark' => Brightness.dark,
       _ => throw const FormatException('brightness 必须是 light 或 dark。'),
     };
-    final colors = <String, int>{};
-    for (final key in colorKeys) {
-      final value = json[key];
+    int parseColor(String key, Object? value) {
       if (value is! String ||
           value.length != 7 ||
           !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) {
         throw FormatException('$key 必须是不透明的 #RRGGBB 颜色。');
       }
-      colors[key] = 0xFF000000 | int.parse(value.substring(1), radix: 16);
+      return 0xFF000000 | int.parse(value.substring(1), radix: 16);
+    }
+
+    final colors = <String, int>{
+      for (final key in colorKeys) key: parseColor(key, json[key]),
+    };
+    if (json.containsKey('primary') && json['primary'] != null) {
+      colors['primary'] = parseColor('primary', json['primary']);
     }
     return CoursePalette._(name.trim(), brightness, colors);
   }
@@ -61,10 +66,22 @@ class CoursePalette {
   static const builtinIds = [
     'slate_light',
     'latte',
+    'nord_light',
+    'rose_pine_dawn',
+    'tokyo_night_day',
+    'everforest_light',
+    'gruvbox_light',
+    'solarized_light',
     'slate_dark',
     'mocha',
     'macchiato',
     'frappe',
+    'nord_dark',
+    'rose_pine',
+    'tokyo_night',
+    'everforest_dark',
+    'gruvbox_dark',
+    'solarized_dark',
   ];
 
   static Future<Map<String, CoursePalette>> loadBuiltins() async => {
@@ -78,12 +95,19 @@ class CoursePalette {
   final Brightness brightness;
   final Map<String, int> _colors;
 
+  Color get baseColor => Color(_colors['base']!);
+  Color get primaryColor =>
+      Color(_colors['primary'] ?? _colors['northTeaching']!);
+
+  String _formatColor(int value) =>
+      '#${(value & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
   Map<String, Object> toJson() => {
     'name': name,
     'brightness': brightness.name,
-    for (final key in colorKeys)
-      key:
-          '#${(_colors[key]! & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
+    if (_colors['primary'] case final primary?)
+      'primary': _formatColor(primary),
+    for (final key in colorKeys) key: _formatColor(_colors[key]!),
   };
 
   BuildingColorValues _blockColors(String key) => (
@@ -104,9 +128,9 @@ class CoursePalette {
   /// Full Material 3 ColorScheme derived from this palette's base, text, and accent.
   ColorScheme colorScheme() {
     final dark = brightness == Brightness.dark;
-    final base = Color(_colors['base']!);
+    final base = baseColor;
     final text = Color(_colors['text']!);
-    final primary = Color(_colors['northTeaching']!);
+    final primary = primaryColor;
     final onPrimary = primary.computeLuminance() > 0.35
         ? const Color(0xFF14171D)
         : Colors.white;

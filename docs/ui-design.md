@@ -1,6 +1,6 @@
 # 界面样式
 
-界面采用克制的 Material 3 主题：默认使用经典铜色方案（浅色 `#A85E3E` / 深色 `#E5AE8F`），以纯净画布（浅色 `#FFFFFF` / 深色 `#171717`）配合柔和中性导航底面（`#F6F4F2` / `#202020`），避免无意义的卡片嵌套和装饰性图标底托；在「设置 → 外观」中可切换内置 `Slate Blue`、`Latte`、`Mocha`、`Macchiato`、`Frappé` 或导入自定义 JSON 调色板实时切换整套应用主题与课表配色。通用样式由 `lib/ui/design.dart`
+界面采用克制的 Material 3 主题：默认使用经典铜色方案（浅色 `#A85E3E` / 深色 `#E5AE8F`），以纯净画布（浅色 `#FFFFFF` / 深色 `#171717`）配合柔和中性导航底面（`#F6F4F2` / `#202020`），避免无意义的卡片嵌套和装饰性图标底托；在「设置 → 外观」中可切换内置主题（`Slate Blue`、Catppuccin `Latte`/`Mocha`/`Macchiato`/`Frappé`、`Nord`、`Rosé Pine`、`Tokyo Night`、`Everforest`、`Gruvbox`、`Solarized`）或导入自定义 JSON 调色板，实时切换整套应用主题与课表配色。通用样式由 `lib/ui/design.dart`
 和 `bitreeTheme` 维护，页面不再为同类控件另设圆角、选中颜色或默认字号。
 
 ## 形状与间距

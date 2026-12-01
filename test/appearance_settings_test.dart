@@ -105,6 +105,12 @@ void main() {
         'Mocha',
         'Macchiato',
         'Frappé',
+        'Nord',
+        'Rosé Pine',
+        'Tokyo Night',
+        'Everforest',
+        'Gruvbox',
+        'Solarized',
       ]) {
         expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
       }
@@ -181,7 +187,17 @@ void main() {
 
         await tester.tap(find.text('浅色模式调色板'));
         await tester.pumpAndSettle();
-        for (final label in ['默认', 'Slate Blue', 'Latte']) {
+        for (final label in [
+          '默认',
+          'Slate Blue',
+          'Latte',
+          'Nord',
+          'Rosé Pine Dawn',
+          'Tokyo Night Day',
+          'Everforest',
+          'Gruvbox',
+          'Solarized',
+        ]) {
           expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
         }
         await tester.tap(find.widgetWithText(AppMenuItemButton, 'Slate Blue'));
