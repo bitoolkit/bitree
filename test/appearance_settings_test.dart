@@ -102,9 +102,9 @@ void main() {
       for (final label in [
         '默认',
         'Slate Blue',
-        'Mocha',
-        'Macchiato',
-        'Frappé',
+        'Catppuccin Mocha',
+        'Catppuccin Macchiato',
+        'Catppuccin Frappé',
         'Nord',
         'Rosé Pine',
         'Tokyo Night',
@@ -114,9 +114,11 @@ void main() {
       ]) {
         expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
       }
-      await tester.tap(find.widgetWithText(AppMenuItemButton, 'Mocha'));
+      await tester.tap(
+        find.widgetWithText(AppMenuItemButton, 'Catppuccin Mocha'),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('Mocha'), findsOneWidget);
+      expect(find.text('Catppuccin Mocha'), findsOneWidget);
       expect(controller.settings.paletteIdFor(Brightness.dark), 'mocha');
       expect(controller.settings.widgetUseSystemPalette, isTrue);
       final theme = Theme.of(tester.element(find.byType(AppearanceScreen)));
@@ -142,7 +144,7 @@ void main() {
       expect(find.widgetWithText(ListTile, '深色'), findsOneWidget);
       await tester.tap(find.text('外观'));
       await tester.pumpAndSettle();
-      expect(find.text('Mocha'), findsOneWidget);
+      expect(find.text('Catppuccin Mocha'), findsOneWidget);
       expect(tester.widget<SwitchListTile>(systemPaletteSwitch).value, isTrue);
       expect(tester.widget<SwitchListTile>(globalPaletteSwitch).value, isTrue);
       expect(controller.settings.developerMode, isFalse);
@@ -190,7 +192,7 @@ void main() {
         for (final label in [
           '默认',
           'Slate Blue',
-          'Latte',
+          'Catppuccin Latte',
           'Nord',
           'Rosé Pine Dawn',
           'Tokyo Night Day',

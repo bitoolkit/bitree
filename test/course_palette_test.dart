@@ -256,7 +256,7 @@ void main() {
         ),
       );
       expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
-      expect(find.byTooltip('删除 Mocha'), findsNothing);
+      expect(find.byTooltip('删除 Catppuccin Mocha'), findsNothing);
       await tester.tap(find.byTooltip('删除 自定义浅色'));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);

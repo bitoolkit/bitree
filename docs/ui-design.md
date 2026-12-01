@@ -1,6 +1,6 @@
 # 界面样式
 
-界面采用克制的 Material 3 主题：默认使用经典铜色方案（浅色 `#A85E3E` / 深色 `#E5AE8F`），以纯净画布（浅色 `#FFFFFF` / 深色 `#171717`）配合柔和中性导航底面（`#F6F4F2` / `#202020`），避免无意义的卡片嵌套和装饰性图标底托；在「设置 → 外观」中可切换内置主题（`Slate Blue`、Catppuccin `Latte`/`Mocha`/`Macchiato`/`Frappé`、`Nord`、`Rosé Pine`、`Tokyo Night`、`Everforest`、`Gruvbox`、`Solarized`）或导入自定义 JSON 调色板，实时切换整套应用主题与课表配色。通用样式由 `lib/ui/design.dart`
+界面采用克制的 Material 3 主题：默认使用经典铜色方案（浅色 `#A85E3E` / 深色 `#E5AE8F`），以纯净画布（浅色 `#FFFFFF` / 深色 `#171717`）配合柔和中性导航底面（`#F6F4F2` / `#202020`），避免无意义的卡片嵌套和装饰性图标底托；在「设置 → 外观」中可切换内置主题（`Slate Blue`、`Catppuccin Latte`/`Catppuccin Mocha`/`Catppuccin Macchiato`/`Catppuccin Frappé`、`Nord`、`Rosé Pine`、`Tokyo Night`、`Everforest`、`Gruvbox`、`Solarized`）或导入自定义 JSON 调色板，实时切换整套应用主题与课表配色。通用样式由 `lib/ui/design.dart`
 和 `bitreeTheme` 维护，页面不再为同类控件另设圆角、选中颜色或默认字号。
 
 ## 形状与间距
@@ -98,7 +98,7 @@ Android 桌面小组件整卡都是打开应用的点击区域，包括标题、
 （相邻点击不超过 2 秒）仍可解锁本次运行的开发者模式；该状态不持久化，目前不影响功能。
 解锁后弹窗保持打开并在版本号下方给出提示，后续多出来的连击不会落到后面的设置页。
 调色板选项独立保存，重启后仍应用已选配色。
-默认选项保留原有楼栋配色；Mocha、Macchiato、Frappé 使用
+默认选项保留原有楼栋配色；Catppuccin Latte、Catppuccin Mocha、Catppuccin Macchiato、Catppuccin Frappé 使用
 [Catppuccin](https://github.com/catppuccin/palette) 的 Base、Text 和片区强调色，
 依次以蓝、绿、黄、紫、桃色对应北部教学、文萃、南部理科、东部设施和南部工科，
 未知地点使用中性色。底色向强调色混合 24%，已上时段再混合 16%，次要文字
