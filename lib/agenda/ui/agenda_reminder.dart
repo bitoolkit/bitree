@@ -164,7 +164,7 @@ class _AgendaReminderState extends State<AgendaReminder>
                     child: Material(
                       color: Theme.of(context).brightness == Brightness.dark
                           ? scheme.surfaceContainerLow
-                          : Colors.white,
+                          : scheme.surfaceContainerLowest,
                       elevation: 3,
                       shadowColor: Colors.black.withValues(alpha: 0.14),
                       shape: RoundedRectangleBorder(

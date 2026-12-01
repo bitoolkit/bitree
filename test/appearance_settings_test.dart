@@ -6,6 +6,7 @@ import 'package:bitree/schedule/height_mode.dart';
 import 'package:bitree/ui/app_menu_anchor.dart';
 import 'package:bitree/ui/course_palette.dart';
 import 'package:bitree/ui/theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -98,7 +99,13 @@ void main() {
       await tester.ensureVisible(find.text('深色模式调色板'));
       await tester.tap(find.text('深色模式调色板'));
       await tester.pumpAndSettle();
-      for (final label in ['默认', 'Mocha', 'Macchiato', 'Frappé']) {
+      for (final label in [
+        '默认',
+        'Slate Blue',
+        'Mocha',
+        'Macchiato',
+        'Frappé',
+      ]) {
         expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
       }
       await tester.tap(find.widgetWithText(AppMenuItemButton, 'Mocha'));
@@ -111,9 +118,15 @@ void main() {
         theme.extension<CoursePaletteTheme>()!.palette,
         same(controller.settings.paletteFor(Brightness.dark)),
       );
-      final darkScheme = bitreeTheme(Brightness.dark).colorScheme;
-      expect(theme.colorScheme.surface, darkScheme.surface);
-      expect(theme.colorScheme.surfaceContainer, darkScheme.surfaceContainer);
+      final mochaScheme = controller.settings
+          .paletteFor(Brightness.dark)!
+          .colorScheme();
+      expect(theme.colorScheme.surface, mochaScheme.surface);
+      expect(theme.colorScheme.primary, mochaScheme.primary);
+      expect(
+        theme.colorScheme.surface,
+        isNot(bitreeTheme(Brightness.dark).colorScheme.surface),
+      );
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -130,6 +143,58 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'Desktop appearance hides Android system palette toggles and applies light presets',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      try {
+        final controller = TestAppController();
+        await controller.initialize();
+        await controller.settings.setLanguage(AppLanguage.chinese);
+        await controller.settings.setTheme(ThemeMode.light);
+        await tester.pumpWidget(
+          BitreeApp(
+            controller: controller,
+            updateChecker: (context, {silent = false}) async {},
+          ),
+        );
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text('设置'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('外观'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('小组件使用系统调色板'), findsNothing);
+        expect(find.text('全局系统调色板（实验性）'), findsNothing);
+
+        final defaultLight = Theme.of(
+          tester.element(find.byType(AppearanceScreen)),
+        ).colorScheme;
+        expect(defaultLight.primary, copper);
+
+        await tester.tap(find.text('浅色模式调色板'));
+        await tester.pumpAndSettle();
+        for (final label in ['默认', 'Slate Blue', 'Latte']) {
+          expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
+        }
+        await tester.tap(find.widgetWithText(AppMenuItemButton, 'Slate Blue'));
+        await tester.pumpAndSettle();
+        final slateLight = Theme.of(
+          tester.element(find.byType(AppearanceScreen)),
+        ).colorScheme;
+        expect(slateLight.primary, const Color(0xFF255188));
+        expect(slateLight.primary, isNot(defaultLight.primary));
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     },
   );
 }

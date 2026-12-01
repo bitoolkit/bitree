@@ -196,17 +196,28 @@ void main() {
             'Mocha' => 0xFF1E1E2E,
             'Macchiato' => 0xFF24273A,
             'Frappé' => 0xFF303446,
+            'Latte' => 0xFFEFF1F5,
+            'Slate Blue' =>
+              palette.brightness == Brightness.dark ? 0xFF101216 : 0xFFFFFFFF,
             _ => 0xFFF8F8F8,
           });
         }
         for (final brightness in Brightness.values) {
           final originalTheme = bitreeTheme(brightness);
           final theme = bitreeTheme(brightness, coursePalette: palette);
-          expect(theme.colorScheme, originalTheme.colorScheme);
-          expect(
-            theme.scaffoldBackgroundColor,
-            originalTheme.scaffoldBackgroundColor,
-          );
+          if (palette != null && palette.brightness == brightness) {
+            expect(theme.colorScheme, palette.colorScheme());
+            expect(
+              theme.scaffoldBackgroundColor,
+              palette.colorScheme().surface,
+            );
+          } else {
+            expect(theme.colorScheme, originalTheme.colorScheme);
+            expect(
+              theme.scaffoldBackgroundColor,
+              originalTheme.scaffoldBackgroundColor,
+            );
+          }
           await tester.pumpWidget(
             MaterialApp(
               key: ValueKey((palette, brightness)),
@@ -259,6 +270,11 @@ void main() {
                           'Mocha' => 0xFFCDD6F4,
                           'Macchiato' => 0xFFCAD3F5,
                           'Frappé' => 0xFFC6D0F5,
+                          'Latte' => 0xFF4C4F69,
+                          'Slate Blue' =>
+                            brightness == Brightness.dark
+                                ? 0xFFECEFF4
+                                : 0xFF14171D,
                           _ => 0xFF242424,
                         }),
                       );
@@ -269,6 +285,11 @@ void main() {
                             'Mocha' => 0xFFA6E3A1,
                             'Macchiato' => 0xFFA6DA95,
                             'Frappé' => 0xFFA6D189,
+                            'Latte' => 0xFF40A02B,
+                            'Slate Blue' =>
+                              brightness == Brightness.dark
+                                  ? 0xFF68CB9E
+                                  : 0xFF1A7350,
                             _ => 0xFF336633,
                           }),
                         );

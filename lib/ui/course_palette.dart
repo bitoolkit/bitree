@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import '../schedule/building_palette.dart';
 import 'system_palette.dart';
 
-/// A block-only palette. Page surfaces and controls keep the app's ColorScheme.
+/// A theme palette driving both the app's ColorScheme and timetable/agenda blocks.
 class CoursePalette {
   CoursePalette._(this.name, this.brightness, Map<String, int> colors)
     : _colors = Map.unmodifiable(colors);
@@ -58,7 +58,14 @@ class CoursePalette {
     'neutral',
     'agenda',
   ];
-  static const builtinIds = ['mocha', 'macchiato', 'frappe'];
+  static const builtinIds = [
+    'slate_light',
+    'latte',
+    'slate_dark',
+    'mocha',
+    'macchiato',
+    'frappe',
+  ];
 
   static Future<Map<String, CoursePalette>> loadBuiltins() async => {
     for (final id in builtinIds)
@@ -93,6 +100,48 @@ class CoursePalette {
       _blockColors(area?.name ?? 'neutral');
 
   BuildingColorValues get agendaColors => _blockColors('agenda');
+
+  /// Full Material 3 ColorScheme derived from this palette's base, text, and accent.
+  ColorScheme colorScheme() {
+    final dark = brightness == Brightness.dark;
+    final base = Color(_colors['base']!);
+    final text = Color(_colors['text']!);
+    final primary = Color(_colors['northTeaching']!);
+    final onPrimary = primary.computeLuminance() > 0.35
+        ? const Color(0xFF14171D)
+        : Colors.white;
+    return ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+    ).copyWith(
+      primary: primary,
+      onPrimary: onPrimary,
+      primaryContainer: Color.lerp(base, primary, dark ? 0.24 : 0.14)!,
+      onPrimaryContainer: dark ? text : Color.lerp(text, primary, 0.25)!,
+      secondaryContainer: Color.lerp(base, text, dark ? 0.14 : 0.09)!,
+      onSecondaryContainer: text,
+      error: dark ? const Color(0xFFF28B82) : const Color(0xFFC93636),
+      onError: dark ? const Color(0xFF4A1210) : Colors.white,
+      errorContainer: dark ? const Color(0xFF3A1D1D) : const Color(0xFFFCECEC),
+      onErrorContainer: dark
+          ? const Color(0xFFFCD5D2)
+          : const Color(0xFF7B1E1E),
+      surface: base,
+      onSurface: text,
+      onSurfaceVariant: Color.lerp(text, base, 0.32)!,
+      surfaceContainerLowest: dark
+          ? Color.lerp(base, Colors.black, 0.35)!
+          : Color.lerp(base, Colors.white, 0.65)!,
+      surfaceContainerLow: Color.lerp(base, text, dark ? 0.05 : 0.035)!,
+      surfaceContainer: Color.lerp(base, text, dark ? 0.09 : 0.07)!,
+      surfaceContainerHigh: Color.lerp(base, text, dark ? 0.14 : 0.11)!,
+      surfaceContainerHighest: Color.lerp(base, text, dark ? 0.20 : 0.15)!,
+      outline: Color.lerp(base, text, 0.48)!,
+      outlineVariant: Color.lerp(base, text, dark ? 0.16 : 0.13)!,
+      surfaceTint: Colors.transparent,
+    );
+  }
 
   /// Final opaque course fills, shared with the native widget renderer.
   Map<String, List<int>> get widgetColors => {

@@ -5,7 +5,7 @@ import 'course_palette.dart';
 import 'design.dart';
 import 'system_palette.dart';
 
-const brandSeed = Color(0xFF255188);
+const copper = Color(0xFFA85E3E);
 
 ThemeData bitreeTheme(
   Brightness brightness, {
@@ -13,27 +13,31 @@ ThemeData bitreeTheme(
   SystemPalette? systemPalette,
 }) {
   final dark = brightness == Brightness.dark;
+  final activeCoursePalette = coursePalette?.brightness == brightness
+      ? coursePalette
+      : null;
   final scheme =
       systemPalette?.colorScheme(brightness) ??
+      activeCoursePalette?.colorScheme() ??
       ColorScheme.fromSeed(
-        seedColor: brandSeed,
+        seedColor: copper,
         brightness: brightness,
         dynamicSchemeVariant: DynamicSchemeVariant.neutral,
       ).copyWith(
-        primary: dark ? const Color(0xFF97C2F5) : brandSeed,
-        onPrimary: dark ? const Color(0xFF0C2340) : Colors.white,
+        primary: dark ? const Color(0xFFE5AE8F) : copper,
+        onPrimary: dark ? const Color(0xFF301C12) : Colors.white,
         primaryContainer: dark
-            ? const Color(0xFF1B314D)
-            : const Color(0xFFE3EDF9),
+            ? const Color(0xFF3B302A)
+            : const Color(0xFFEEE6E0),
         onPrimaryContainer: dark
-            ? const Color(0xFFD6E7FC)
-            : const Color(0xFF132F54),
+            ? const Color(0xFFE9D8CC)
+            : const Color(0xFF493224),
         secondaryContainer: dark
-            ? const Color(0xFF242A34)
-            : const Color(0xFFE7EBF1),
+            ? const Color(0xFF343434)
+            : const Color(0xFFE5E5E5),
         onSecondaryContainer: dark
-            ? const Color(0xFFE2E7F0)
-            : const Color(0xFF242B35),
+            ? const Color(0xFFE8E8E8)
+            : const Color(0xFF292929),
         error: dark ? const Color(0xFFF28B82) : const Color(0xFFC93636),
         onError: dark ? const Color(0xFF4A1210) : Colors.white,
         errorContainer: dark
@@ -42,28 +46,28 @@ ThemeData bitreeTheme(
         onErrorContainer: dark
             ? const Color(0xFFFCD5D2)
             : const Color(0xFF7B1E1E),
-        surface: dark ? const Color(0xFF101216) : Colors.white,
-        onSurface: dark ? const Color(0xFFECEFF4) : const Color(0xFF14171D),
+        surface: dark ? const Color(0xFF171717) : Colors.white,
+        onSurface: dark ? const Color(0xFFE8E8E8) : const Color(0xFF242424),
         onSurfaceVariant: dark
-            ? const Color(0xFF98A1B0)
-            : const Color(0xFF5B6370),
-        surfaceContainerLowest: dark ? const Color(0xFF0B0D10) : Colors.white,
+            ? const Color(0xFFAAAAAA)
+            : const Color(0xFF666666),
+        surfaceContainerLowest: dark ? const Color(0xFF111111) : Colors.white,
         surfaceContainerLow: dark
-            ? const Color(0xFF161920)
-            : const Color(0xFFF5F7FA),
+            ? const Color(0xFF202020)
+            : const Color(0xFFF6F4F2),
         surfaceContainer: dark
-            ? const Color(0xFF1F242C)
-            : const Color(0xFFECEFF4),
+            ? const Color(0xFF282828)
+            : const Color(0xFFEFECE9),
         surfaceContainerHigh: dark
-            ? const Color(0xFF272D37)
-            : const Color(0xFFE2E7EF),
+            ? const Color(0xFF303030)
+            : const Color(0xFFE6E2DF),
         surfaceContainerHighest: dark
-            ? const Color(0xFF303744)
-            : const Color(0xFFD8DFEA),
-        outline: dark ? const Color(0xFF6E7787) : const Color(0xFF7A8291),
+            ? const Color(0xFF383838)
+            : const Color(0xFFDCD8D4),
+        outline: dark ? const Color(0xFF808080) : const Color(0xFF858585),
         outlineVariant: dark
-            ? const Color(0xFF262C37)
-            : const Color(0xFFE4E8F0),
+            ? const Color(0xFF3A3A3A)
+            : const Color(0xFFE2DFDC),
         surfaceTint: Colors.transparent,
       );
   final panelTitle = TextStyle(
@@ -98,9 +102,7 @@ ThemeData bitreeTheme(
   return ThemeData(
     useMaterial3: true,
     extensions: [
-      CoursePaletteTheme(
-        coursePalette?.brightness == brightness ? coursePalette : null,
-      ),
+      CoursePaletteTheme(activeCoursePalette),
       if (systemPalette != null) SystemPaletteTheme(systemPalette),
     ],
     colorScheme: scheme,
@@ -191,7 +193,9 @@ ThemeData bitreeTheme(
       style: OutlinedButton.styleFrom(
         minimumSize: appControlSize,
         padding: appControlPadding,
-        backgroundColor: dark ? scheme.surfaceContainerLow : Colors.white,
+        backgroundColor: dark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         side: BorderSide(color: scheme.outlineVariant),
         shape: appControlShape,
@@ -322,7 +326,7 @@ ThemeData bitreeTheme(
     menuTheme: MenuThemeData(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(
-          dark ? scheme.surfaceContainerLow : Colors.white,
+          dark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
         ),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(6),

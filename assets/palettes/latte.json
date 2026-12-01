@@ -1,0 +1,13 @@
+{
+  "name": "Latte",
+  "brightness": "light",
+  "base": "#EFF1F5",
+  "text": "#4C4F69",
+  "northTeaching": "#1E66F5",
+  "wencui": "#40A02B",
+  "southScience": "#DF8E1D",
+  "eastFacilities": "#8839EF",
+  "southEngineering": "#FE640B",
+  "neutral": "#6C6F85",
+  "agenda": "#4B5ED4"
+}

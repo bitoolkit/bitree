@@ -1,0 +1,13 @@
+{
+  "name": "Slate Blue",
+  "brightness": "dark",
+  "base": "#101216",
+  "text": "#ECEFF4",
+  "northTeaching": "#97C2F5",
+  "wencui": "#68CB9E",
+  "southScience": "#D5AF57",
+  "eastFacilities": "#CB9FEB",
+  "southEngineering": "#F29B79",
+  "neutral": "#98A1B0",
+  "agenda": "#97C2F5"
+}

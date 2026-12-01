@@ -110,8 +110,15 @@ void main() {
       final lightId = first.settings.paletteIdFor(Brightness.light)!;
       expect(first.settings.paletteIdFor(Brightness.dark), 'mocha');
       expect(first.settings.themeMode, ThemeMode.system);
-      expect(first.settings.palettesFor(Brightness.light).keys, [lightId]);
-      expect(first.settings.palettesFor(Brightness.dark).keys, builtins.keys);
+      expect(first.settings.palettesFor(Brightness.light).keys, [
+        for (final entry in builtins.entries)
+          if (entry.value.brightness == Brightness.light) entry.key,
+        lightId,
+      ]);
+      expect(first.settings.palettesFor(Brightness.dark).keys, [
+        for (final entry in builtins.entries)
+          if (entry.value.brightness == Brightness.dark) entry.key,
+      ]);
 
       await first.settings.importCoursePalette(
         jsonEncode({...mocha.toJson(), 'name': '自定义深色'}),
@@ -181,7 +188,10 @@ void main() {
       await first.settings.deleteCoursePalette(darkId);
       expect(first.settings.paletteIdFor(Brightness.dark), 'frappe');
       await first.settings.deleteCoursePalette('frappe');
-      expect(first.settings.palettesFor(Brightness.dark).keys, builtins.keys);
+      expect(first.settings.palettesFor(Brightness.dark).keys, [
+        for (final entry in builtins.entries)
+          if (entry.value.brightness == Brightness.dark) entry.key,
+      ]);
 
       final second = TestAppController(preferences: preferences);
       await second.initialize();
@@ -194,7 +204,7 @@ void main() {
   test(
     'Legacy Cat selections migrate and brightness mismatches are rejected',
     () async {
-      for (final id in CoursePalette.builtinIds) {
+      for (final id in ['mocha', 'macchiato', 'frappe']) {
         final preferences = MemoryPreferences();
         await preferences.setString('darkCoursePalette', id);
         final controller = TestAppController(preferences: preferences);

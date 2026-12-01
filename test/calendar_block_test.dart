@@ -117,12 +117,23 @@ void main() {
               brightness,
               systemPalette: systemPalette,
             );
-            expect(theme.colorScheme, original.colorScheme);
-            expect(
-              theme.scaffoldBackgroundColor,
-              original.scaffoldBackgroundColor,
-            );
-            expect(theme.textTheme, original.textTheme);
+            final activePalette =
+                !system && palette != null && palette.brightness == brightness
+                ? palette
+                : null;
+            if (activePalette != null) {
+              expect(theme.colorScheme, activePalette.colorScheme());
+              expect(
+                theme.scaffoldBackgroundColor,
+                activePalette.colorScheme().surface,
+              );
+            } else {
+              expect(theme.colorScheme, original.colorScheme);
+              expect(
+                theme.scaffoldBackgroundColor,
+                original.scaffoldBackgroundColor,
+              );
+            }
             final paletteColors = palette?.agendaColors;
             final cat = brightness == palette?.brightness && !system
                 ? paletteColors

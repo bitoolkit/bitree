@@ -36,18 +36,20 @@ class AppearanceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             PaletteSettings(settings: settings),
-            AppToggleTile(
-              leading: const Icon(Icons.auto_awesome_outlined),
-              title: Text(l10n.widgetUsesSystemPalette),
-              value: settings.widgetUseSystemPalette,
-              onChanged: settings.setWidgetUseSystemPalette,
-            ),
-            AppToggleTile(
-              leading: const Icon(Icons.color_lens_outlined),
-              title: Text(l10n.globalSystemPaletteExperimental),
-              value: settings.globalUseSystemPalette,
-              onChanged: settings.setGlobalUseSystemPalette,
-            ),
+            if (Theme.of(context).platform == TargetPlatform.android) ...[
+              AppToggleTile(
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: Text(l10n.widgetUsesSystemPalette),
+                value: settings.widgetUseSystemPalette,
+                onChanged: settings.setWidgetUseSystemPalette,
+              ),
+              AppToggleTile(
+                leading: const Icon(Icons.color_lens_outlined),
+                title: Text(l10n.globalSystemPaletteExperimental),
+                value: settings.globalUseSystemPalette,
+                onChanged: settings.setGlobalUseSystemPalette,
+              ),
+            ],
             const SizedBox(height: 24),
             AppSectionHeader(l10n.timetableHeight),
             AppSegmentedControl<TimetableHeightMode>(
