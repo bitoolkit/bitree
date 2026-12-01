@@ -49,6 +49,7 @@ class AppSettingsController extends ChangeNotifier {
   final deadlineCutoff = ValueNotifier(const DeadlineCutoffWindow());
   final agendaLayoutDays = ValueNotifier(AgendaEntry.defaultTailDays);
   final agendaEventInfoBar = ValueNotifier(true);
+  final agendaLaneCompaction = ValueNotifier(true);
 
   Future<void>? _paletteSettingsLoad;
   SystemPalette? _systemPalette;
@@ -60,6 +61,7 @@ class AppSettingsController extends ChangeNotifier {
   bool _deadlineCutoffChosen = false;
   bool _agendaLayoutDaysChosen = false;
   bool _agendaEventInfoBarChosen = false;
+  bool _agendaLaneCompactionChosen = false;
   bool _developerMode = false;
   bool _widgetUseSystemPalette = false;
   bool _globalUseSystemPalette = false;
@@ -195,6 +197,18 @@ class AppSettingsController extends ChangeNotifier {
       }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取日程信息栏设置', failure, stack);
+    }
+    try {
+      final saved = await _preferences.getString('agendaLaneCompaction');
+      if (!_agendaLaneCompactionChosen && !_disposed && saved != null) {
+        if (saved != 'true' && saved != 'false') {
+          throw const FormatException('泳道折叠设置必须是布尔值');
+        }
+        agendaLaneCompaction.value = saved == 'true';
+        _notify();
+      }
+    } catch (failure, stack) {
+      AppDiagnostics.instance.report('读取泳道折叠设置', failure, stack);
     }
   }
 
@@ -450,6 +464,18 @@ class AppSettingsController extends ChangeNotifier {
     );
   }
 
+  Future<void> setAgendaLaneCompaction(bool value) {
+    if (_disposed) return Future<void>.value();
+    _agendaLaneCompactionChosen = true;
+    agendaLaneCompaction.value = value;
+    _notify();
+    return _writePreference(
+      'agendaLaneCompaction',
+      value ? 'true' : 'false',
+      '保存泳道折叠设置',
+    );
+  }
+
   Future<void> _writePreference(String key, String value, String operation) {
     final previous = _preferenceWrites[key] ?? Future<void>.value();
     final write = previous.then((_) async {
@@ -477,6 +503,7 @@ class AppSettingsController extends ChangeNotifier {
     deadlineCutoff.dispose();
     agendaLayoutDays.dispose();
     agendaEventInfoBar.dispose();
+    agendaLaneCompaction.dispose();
     super.dispose();
   }
 }

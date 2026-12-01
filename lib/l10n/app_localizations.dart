@@ -4794,6 +4794,18 @@ abstract class AppLocalizations {
   /// **'Show details on the left when on, or inside event and exam boxes when off.'**
   String get settingsAgendaEventInfoBarDescription;
 
+  /// No description provided for @settingsAgendaLaneCompaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline lane compaction'**
+  String get settingsAgendaLaneCompaction;
+
+  /// No description provided for @settingsAgendaLaneCompactionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse empty lanes below the lowest visible card while panning; when off, every lane keeps a fixed height.'**
+  String get settingsAgendaLaneCompactionDescription;
+
   /// No description provided for @releaseVersion.
   ///
   /// In en, this message translates to:

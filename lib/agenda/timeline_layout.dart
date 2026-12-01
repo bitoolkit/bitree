@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../core/time.dart';
 import 'model.dart';
 
@@ -13,7 +11,6 @@ class AgendaTimelinePlacement {
     required this.layoutEnd,
     required this.paintStart,
     required this.paintEnd,
-    required this.paintedWidthDays,
   });
 
   final AgendaEntry entry;
@@ -23,10 +20,6 @@ class AgendaTimelinePlacement {
   final DateTime layoutEnd;
   final DateTime paintStart;
   final DateTime paintEnd;
-
-  /// Screen-space baseline days occupied by the card's fixed-width body
-  /// (DDL tail or event/exam left information bar).
-  final double paintedWidthDays;
 }
 
 /// Smoothly compacted vertical lane geometry for the current horizontal window.
@@ -48,7 +41,6 @@ typedef _LaneReservation = ({
   DateTime start,
   DateTime end,
   DateTime layoutEnd,
-  double paintedWidthDays,
 });
 
 /// Reserve the full feature intervals once; zoom only projects paint geometry.
@@ -64,7 +56,6 @@ class AgendaTimelineLayout {
     required DateTime now,
     int layoutDays = AgendaEntry.defaultTailDays,
     bool reserveEventInformation = true,
-    Map<String, double> eventInfoDays = const {},
   }) : this._reserved(
          deadlineCardSpan,
          layoutDays,
@@ -74,7 +65,6 @@ class AgendaTimelineLayout {
            minimumEventSpan: minimumEventSpan,
            layoutDays: layoutDays,
            reserveEventInformation: reserveEventInformation,
-           eventInfoDays: eventInfoDays,
            now: now,
          ),
        );
@@ -85,14 +75,6 @@ class AgendaTimelineLayout {
     this.reserveEventInformation,
     this._reservations,
   );
-
-  /// Default painted width (in baseline days) for an event or exam's left
-  /// information card when the caller does not pass measured per-entry widths.
-  static const defaultEventInfoDays = 2.25;
-
-  /// Visual gutter (in baseline days, ~4px on phones) left of a bordered
-  /// event/exam information card so adjacent cards never kiss.
-  static const eventInfoGutterDays = 0.08;
 
   /// Adopts new instances of the same entries while keeping this exact lane
   /// plan. An in-place status change (done, notes, colour) must not reshuffle
@@ -111,7 +93,6 @@ class AgendaTimelineLayout {
             start: reservation.start,
             end: reservation.end,
             layoutEnd: reservation.layoutEnd,
-            paintedWidthDays: reservation.paintedWidthDays,
           ),
       ],
     );
@@ -129,10 +110,10 @@ class AgendaTimelineLayout {
     if (!zoom.isFinite || zoom < 1) {
       throw RangeError.value(zoom, 'zoom', 'Must be finite and at least one');
     }
-    Duration fixedWidthSpan(double paintedDays) => Duration(
+    Duration fixedWidthSpan(AgendaEntry entry) => Duration(
       microseconds:
           (deadlineCardSpan.inMicroseconds *
-                  paintedDays /
+                  (entry.effectiveLayoutDays(_layoutDays) - .25) /
                   (_layoutDays - .25) /
                   zoom)
               .ceil(),
@@ -145,7 +126,6 @@ class AgendaTimelineLayout {
           start: interval.start,
           end: interval.end,
           layoutEnd: interval.layoutEnd,
-          paintedWidthDays: interval.paintedWidthDays,
           paintStart:
               interval.entry.startOnly ||
                   (!interval.entry.isDeadline && !reserveEventInformation)
@@ -153,11 +133,9 @@ class AgendaTimelineLayout {
               : (interval.entry.isDeadline
                         ? interval.entry.dueAt
                         : interval.entry.startsAt)
-                    .subtract(fixedWidthSpan(interval.paintedWidthDays)),
+                    .subtract(fixedWidthSpan(interval.entry)),
           paintEnd: interval.entry.startOnly
-              ? interval.entry.startsAt.add(
-                  fixedWidthSpan(interval.paintedWidthDays),
-                )
+              ? interval.entry.startsAt.add(fixedWidthSpan(interval.entry))
               : interval.end,
         ),
     ];
@@ -173,7 +151,6 @@ List<AgendaTimelinePlacement> layoutAgendaTimeline(
   required DateTime now,
   int layoutDays = AgendaEntry.defaultTailDays,
   bool reserveEventInformation = true,
-  Map<String, double> eventInfoDays = const {},
 }) => AgendaTimelineLayout(
   entries,
   minimumEventSpan: minimumEventSpan,
@@ -183,7 +160,6 @@ List<AgendaTimelinePlacement> layoutAgendaTimeline(
   now: now,
   layoutDays: layoutDays,
   reserveEventInformation: reserveEventInformation,
-  eventInfoDays: eventInfoDays,
 ).atZoom(1);
 
 /// Collapses trailing empty lanes below the lowest active lane near
@@ -261,38 +237,11 @@ typedef _CandidateInterval = ({
   DateTime start,
   DateTime end,
   DateTime layoutEnd,
-  double paintedWidthDays,
 });
 
 int _timelineTier(AgendaEntry entry, DateTime now) {
   if (!entry.timelinePriority(now)) return 2;
   return entry.kind == AgendaKind.exam ? 0 : 1;
-}
-
-({double painted, double reserved}) _cardDaysFor(
-  AgendaEntry entry,
-  int layoutDays,
-  Map<String, double> eventInfoDays,
-) {
-  if (entry.isDeadline) {
-    final painted = math.max(
-      0.25,
-      entry.effectiveLayoutDays(layoutDays) - .25,
-    );
-    // DDL cards fade to transparent across their leading 18%, so reserving
-    // their exact painted span avoids phantom collisions without touching text.
-    return (painted: painted, reserved: painted);
-  }
-  final maxPainted = layoutDays < 3
-      ? math.max(0.5, layoutDays - .25)
-      : math.max(3.25 * 1.35, layoutDays - .25);
-  final preferred =
-      eventInfoDays[entry.id] ?? AgendaTimelineLayout.defaultEventInfoDays;
-  final painted = preferred.clamp(0.5, maxPainted).toDouble();
-  return (
-    painted: painted,
-    reserved: painted + AgendaTimelineLayout.eventInfoGutterDays,
-  );
 }
 
 bool _sameLiveCluster(_CandidateInterval a, _CandidateInterval b) {
@@ -309,7 +258,6 @@ List<_LaneReservation> _reserveLanes(
   required Duration minimumEventSpan,
   required int layoutDays,
   required bool reserveEventInformation,
-  required Map<String, double> eventInfoDays,
   required DateTime now,
 }) {
   if (layoutDays < AgendaEntry.minTailDays ||
@@ -321,32 +269,24 @@ List<_LaneReservation> _reserveLanes(
       'layoutDays',
     );
   }
-  DateTime reservationStart(AgendaEntry entry, double reservedDays) =>
+  DateTime reservationStart(AgendaEntry entry) =>
       entry.startOnly || (!entry.isDeadline && !reserveEventInformation)
       ? entry.startsAt
       : (entry.isDeadline ? entry.dueAt : entry.startsAt).subtract(
-          Duration(
-            microseconds: (reservedDays * Duration.microsecondsPerDay).round(),
-          ),
+          Duration(days: entry.effectiveLayoutDays(layoutDays)),
         );
-  DateTime reservationEnd(AgendaEntry entry, double reservedDays) =>
-      entry.isDeadline
+  DateTime reservationEnd(AgendaEntry entry) => entry.isDeadline
       ? entry.startOnly
             ? entry.startsAt.add(
-                Duration(
-                  microseconds: (reservedDays * Duration.microsecondsPerDay)
-                      .round(),
-                ),
+                Duration(days: entry.effectiveLayoutDays(layoutDays)),
               )
             : entry.realDueAt
       : entry.endsAt!;
-
   final intervals = <_CandidateInterval>[
     for (final entry in entries.where((entry) => !entry.deleted))
       () {
-        final days = _cardDaysFor(entry, layoutDays, eventInfoDays);
-        final start = reservationStart(entry, days.reserved);
-        final end = reservationEnd(entry, days.reserved);
+        final start = reservationStart(entry);
+        final end = reservationEnd(entry);
         final minimumEnd = entry.startsAt.add(minimumEventSpan);
         final layoutEnd = !entry.isDeadline && end.isBefore(minimumEnd)
             ? minimumEnd
@@ -357,10 +297,11 @@ List<_LaneReservation> _reserveLanes(
           start: start,
           end: end,
           layoutEnd: layoutEnd,
-          paintedWidthDays: days.painted,
         );
       }(),
   ]..sort((a, b) {
+    // Live exams reserve lanes first, then other live entries; time order
+    // only breaks ties within one tier.
     if (a.tier != b.tier) return a.tier.compareTo(b.tier);
     final byStart = a.start.compareTo(b.start);
     if (byStart != 0) return byStart;
@@ -370,7 +311,6 @@ List<_LaneReservation> _reserveLanes(
     if (byCourse != 0) return byCourse;
     return a.entry.id.compareTo(b.entry.id);
   });
-
   final lanes = <List<_LaneSpan>>[];
   final reservations = <_LaneReservation>[];
 
@@ -389,7 +329,6 @@ List<_LaneReservation> _reserveLanes(
       start: interval.start,
       end: interval.end,
       layoutEnd: interval.layoutEnd,
-      paintedWidthDays: interval.paintedWidthDays,
     ));
   }
 

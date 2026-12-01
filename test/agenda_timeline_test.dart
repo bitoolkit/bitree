@@ -696,13 +696,7 @@ void main() {
       minimumEventSpan: const Duration(hours: 48),
       now: _date,
     );
-    final eventLead = Duration(
-      microseconds:
-          (Duration.microsecondsPerDay *
-                  (AgendaTimelineLayout.defaultEventInfoDays +
-                      AgendaTimelineLayout.eventInfoGutterDays))
-              .round(),
-    );
+    const eventLead = Duration(days: AgendaEntry.defaultTailDays);
     final outFirst = zoomedOut.singleWhere((p) => p.entry == first);
     final outSecond = zoomedOut.singleWhere((p) => p.entry == second);
     // Live exams claim the top lane over ordinary live events.
@@ -721,7 +715,7 @@ void main() {
     );
     final inFirst = zoomedIn.singleWhere((p) => p.entry == first);
     final inSecond = zoomedIn.singleWhere((p) => p.entry == second);
-    // Their real intervals do not overlap, but the compact information
+    // Their real intervals do not overlap, but the three-day information
     // reservations do, independently of the minimum hit-target span.
     expect(inSecond.lane, 0);
     expect(inFirst.lane, 1);
@@ -758,22 +752,11 @@ void main() {
     final deadlinePlacement = placements.singleWhere(
       (placement) => placement.entry == ddl,
     );
-    final eventLead = Duration(
-      microseconds:
-          (Duration.microsecondsPerDay *
-                  (AgendaTimelineLayout.defaultEventInfoDays +
-                      AgendaTimelineLayout.eventInfoGutterDays))
-              .round(),
-    );
-    final ddlSpan = Duration(
-      microseconds:
-          (Duration.microsecondsPerDay * (AgendaEntry.defaultTailDays - .25))
-              .round(),
-    );
-    expect(eventPlacement.start, long.startsAt.subtract(eventLead));
+    const reservedSpan = Duration(days: AgendaEntry.defaultTailDays);
+    expect(eventPlacement.start, long.startsAt.subtract(reservedSpan));
     expect(eventPlacement.end, long.endsAt);
     expect(eventPlacement.layoutEnd, long.endsAt);
-    expect(deadlinePlacement.start, ddl.dueAt.subtract(ddlSpan));
+    expect(deadlinePlacement.start, ddl.dueAt.subtract(reservedSpan));
     expect(deadlinePlacement.layoutEnd, ddl.dueAt);
   });
 
@@ -977,8 +960,8 @@ void main() {
         id: 'overlap',
         title: '日程',
         kind: AgendaKind.event,
-        startsAt: ddl.dueAt.subtract(Duration(days: days, hours: -7)),
-        endsAt: ddl.dueAt.subtract(Duration(days: days, hours: -8)),
+        startsAt: ddl.dueAt.subtract(Duration(days: days, hours: -1)),
+        endsAt: ddl.dueAt.subtract(Duration(days: days, hours: -2)),
       );
       final placements = layoutAgendaTimeline(
         [
@@ -990,10 +973,7 @@ void main() {
         layoutDays: days,
       );
       final reservation = placements.singleWhere((p) => p.entry == ddl);
-      final cardSpan = Duration(
-        microseconds: (Duration.microsecondsPerDay * (days - .25)).round(),
-      );
-      expect(reservation.start, ddl.dueAt.subtract(cardSpan));
+      expect(reservation.start, ddl.dueAt.subtract(Duration(days: days)));
       expect(reservation.end, ddl.dueAt);
       expect(placements.map((p) => p.lane).toSet(), hasLength(2));
     });
@@ -1064,29 +1044,17 @@ void main() {
           scale: scale,
           brightness: brightness,
         );
-        final initialEventWidths = <String, double>{};
-        final maxEventWidth = 48 * 3.25 * scale.clamp(1.0, 1.35);
         void checkCards(double realIntervalWidth) {
           final rectangles = entries
               .map((entry) => tester.getRect(_paintedBar(entry)))
               .toList();
           for (var index = 0; index < rectangles.length; index++) {
-            final entry = entries[index];
-            if (entry.isDeadline) {
-              expect(rectangles[index].width, closeTo(180, .001));
-            } else {
-              // Event/exam information cards stay compact and fixed across zoom.
-              final expectedWidth = initialEventWidths.putIfAbsent(
-                entry.id,
-                () => rectangles[index].width,
-              );
-              expect(expectedWidth, greaterThanOrEqualTo(48 * 1.5 - .001));
-              expect(expectedWidth, lessThanOrEqualTo(maxEventWidth + .001));
-              expect(rectangles[index].width, closeTo(expectedWidth, .001));
-            }
+            // Event/exam information regions now use the same fixed-width
+            // screen-space reservation as the DDL, not a 2px text box.
+            expect(rectangles[index].width, closeTo(180, .001));
             expect(
               rectangles[index].height,
-              closeTo(tester.getRect(_bar(entry)).height, .001),
+              closeTo(tester.getRect(_bar(entries[index])).height, .001),
             );
             for (var other = index + 1; other < rectangles.length; other++) {
               expect(rectangles[index].overlaps(rectangles[other]), isFalse);
@@ -1099,11 +1067,10 @@ void main() {
                     widget.entry.id == entry.id,
               ),
             );
-            final expectedWidth = initialEventWidths[entry.id]!;
-            expect(card.informationWidth, closeTo(expectedWidth, .001));
+            expect(card.informationWidth, closeTo(180, .001));
             expect(
               card.geometry.startX - card.geometry.informationLeft,
-              closeTo(expectedWidth, .001),
+              closeTo(180, .001),
             );
             expect(
               card.geometry.endX - card.geometry.startX,
@@ -1146,7 +1113,7 @@ void main() {
   testWidgets(
     'A future event stays tappable while only its information tail is visible',
     (tester) async {
-      final afterViewport = _date.add(const Duration(days: 5));
+      final afterViewport = _date.add(const Duration(days: 5, hours: 12));
       final entry = AgendaEntry(
         id: 'edge',
         title: '边缘短日程',
@@ -1157,8 +1124,7 @@ void main() {
       await _show(tester, [entry]);
       final viewport = tester.getRect(find.byType(AgendaTimeline));
       final painted = tester.getRect(_paintedBar(entry));
-      expect(painted.width, greaterThanOrEqualTo(48 * 1.5 - .001));
-      expect(painted.width, lessThanOrEqualTo(48 * 3.25 + .001));
+      expect(painted.width, closeTo(180, .001));
       expect(painted.left, lessThan(viewport.right));
       expect(painted.right, greaterThan(viewport.right));
       final card = tester.getRect(_bar(entry));
@@ -1531,7 +1497,7 @@ void main() {
           title: '慕课作业 $i',
           course: '大学物理',
           kind: AgendaKind.deadline,
-          startsAt: DateTime.utc(2026, 12, 13, 23, 30),
+          startsAt: DateTime.utc(2026, 12, 12, 23, 30),
         ),
     ];
     final numericalDdls = [
@@ -1557,7 +1523,7 @@ void main() {
       now: now,
     );
     final byId = {for (final p in placements) p.entry.id: p};
-    // The live exam takes Lane 0 and does not collide with the 12/13 MOOC wave.
+    // The live exam takes Lane 0 and does not collide with the 12/12 MOOC wave.
     expect(byId['num-exam']!.lane, 0);
     // The 3 simultaneous numerical-analysis DDLs stay contiguous right below it.
     final numLanes = [
@@ -1734,6 +1700,47 @@ void main() {
     expect(_paintedBar(lower), findsOneWidget);
     expect(tester.getRect(_paintedBar(lower)).top, closeTo(initialTop, .001));
     expect(position.maxScrollExtent, 0);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Disabling lane compaction keeps every lane at full height', (
+    tester,
+  ) async {
+    final dense = _stackedDeadlines();
+    final later = AgendaEntry(
+      id: 'later-single',
+      title: '后期单任务',
+      kind: AgendaKind.deadline,
+      startsAt: _date.add(const Duration(days: 10, hours: 12)),
+    );
+    final app = await _show(tester, [...dense, later]);
+    final position = _lanePosition(tester);
+    expect(position.maxScrollExtent, greaterThan(500));
+    await app.settings.setAgendaLaneCompaction(false);
+    await tester.pumpAndSettle();
+    final maximum = position.maxScrollExtent;
+    expect(maximum, greaterThan(0));
+
+    // Pan horizontally into the sparse day-10 window: the fixed lane stack
+    // never collapses, so the vertical range stays exactly as tall as on the
+    // dense day.
+    final gesture = await tester.startGesture(const Offset(340, 500));
+    for (var step = 0; step < 24; step++) {
+      await gesture.moveBy(const Offset(-20, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(position.maxScrollExtent, closeTo(maximum, .001));
+    }
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(position.maxScrollExtent, closeTo(maximum, .001));
+    expect(_paintedBar(later), findsOneWidget);
+
+    // Re-enabling collapses the trailing empty lanes without a restart.
+    await app.settings.setAgendaLaneCompaction(true);
+    await tester.pumpAndSettle();
+    expect(position.maxScrollExtent, 0);
+    expect(_paintedBar(later), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

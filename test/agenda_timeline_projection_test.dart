@@ -76,28 +76,22 @@ void main() {
             layoutEnd: p.layoutEnd,
           ), bounds[entry.id]);
           final effectiveDays = entry.effectiveLayoutDays(days);
-          final paintedDays = entry.isDeadline
-              ? effectiveDays - .25
-              : AgendaTimelineLayout.defaultEventInfoDays;
-          final reservedDays = entry.isDeadline
-              ? paintedDays
-              : paintedDays + AgendaTimelineLayout.eventInfoGutterDays;
-          final reservedSpan = Duration(
-            microseconds: (Duration.microsecondsPerDay * reservedDays).round(),
-          );
           final fixedSpan = Duration(
             microseconds:
-                (Duration.microsecondsPerDay * paintedDays / zoom).ceil(),
+                (Duration.microsecondsPerDay * (effectiveDays - .25) / zoom)
+                    .ceil(),
           );
           final anchor = entry.isDeadline ? entry.dueAt : entry.startsAt;
           expect(
             p.start,
-            entry.startOnly ? entry.startsAt : anchor.subtract(reservedSpan),
+            entry.startOnly
+                ? entry.startsAt
+                : anchor.subtract(Duration(days: effectiveDays)),
           );
           expect(
             p.end,
             entry.startOnly
-                ? entry.startsAt.add(reservedSpan)
+                ? entry.startsAt.add(Duration(days: effectiveDays))
                 : entry.isDeadline
                 ? entry.realDueAt
                 : entry.endsAt,

@@ -1973,6 +1973,8 @@
   "agendaLayoutDaysRange": "Enter a whole number from 1 to 30",
   "settingsAgendaEventInfoBar": "Event information bar",
   "settingsAgendaEventInfoBarDescription": "Show details on the left when on, or inside event and exam boxes when off.",
+  "settingsAgendaLaneCompaction": "Timeline lane compaction",
+  "settingsAgendaLaneCompactionDescription": "Collapse empty lanes below the lowest visible card while panning; when off, every lane keeps a fixed height.",
   "releaseVersion": "{channel} {version}",
   "@releaseVersion": {
     "placeholders": {

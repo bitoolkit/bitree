@@ -300,6 +300,18 @@ class SettingsScreen extends StatelessWidget {
                     ? null
                     : () => _resetDefaultDeadlineTails(context),
               ),
+              ValueListenableBuilder(
+                valueListenable: controller.settings.agendaLaneCompaction,
+                builder: (context, laneCompaction, _) => SwitchListTile(
+                  key: const ValueKey('agenda-lane-compaction-settings'),
+                  contentPadding: tilePadding,
+                  secondary: const Icon(Icons.view_column_outlined),
+                  title: Text(l10n.settingsAgendaLaneCompaction),
+                  subtitle: Text(l10n.settingsAgendaLaneCompactionDescription),
+                  value: laneCompaction,
+                  onChanged: controller.settings.setAgendaLaneCompaction,
+                ),
+              ),
             ]),
         ],
       ),

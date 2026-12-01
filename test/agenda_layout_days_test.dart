@@ -201,16 +201,13 @@ void main() {
         now: _date,
         layoutDays: days,
       );
-      final cardSpan = Duration(
-        microseconds: (Duration.microsecondsPerDay * (days - .25)).round(),
-      );
       for (final placement in placements) {
         final entry = placement.entry;
         if (entry.startOnly) {
           expect(placement.start, entry.startsAt);
-          expect(placement.end, entry.startsAt.add(cardSpan));
+          expect(placement.end, entry.startsAt.add(Duration(days: days)));
         } else {
-          expect(placement.start, entry.dueAt.subtract(cardSpan));
+          expect(placement.start, entry.dueAt.subtract(Duration(days: days)));
           expect(placement.end, entry.realDueAt);
         }
       }
@@ -240,17 +237,18 @@ void main() {
       );
       for (final p in placements) {
         final entry = p.entry;
+        final span = Duration(days: entry.tailDays!);
         final cardSpan = Duration(
           microseconds: (Duration.microsecondsPerDay * (entry.tailDays! - .25))
               .round(),
         );
         expect(
           p.start,
-          entry.startOnly ? entry.startsAt : entry.dueAt.subtract(cardSpan),
+          entry.startOnly ? entry.startsAt : entry.dueAt.subtract(span),
         );
         expect(
           p.end,
-          entry.startOnly ? entry.startsAt.add(cardSpan) : entry.realDueAt,
+          entry.startOnly ? entry.startsAt.add(span) : entry.realDueAt,
         );
         expect(
           p.paintStart,
