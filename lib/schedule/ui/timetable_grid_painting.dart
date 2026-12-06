@@ -17,41 +17,37 @@ class _TimetableBackground extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final columnWidth = size.width / 7;
     final paint = Paint();
+    const radius = Radius.circular(6);
 
-    // Subtle alternating row bands so eyes can track periods across all 7 days.
-    paint.color = surfaceColor.withValues(alpha: 0.032);
     for (var section = 1; section < sectionTimes.length; section += 2) {
-      canvas.drawRect(
-        Rect.fromLTWH(0, section * rowHeight, size.width, rowHeight),
+      paint.color = surfaceColor.withValues(alpha: 0.025);
+      final band = Rect.fromLTWH(
+        0,
+        section * rowHeight + 2,
+        size.width,
+        math.max(0.0, rowHeight - 4),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(band, const Radius.circular(4)),
         paint,
       );
     }
 
     if (todayColumn != null) {
       final column = Rect.fromLTWH(
-        todayColumn! * columnWidth,
+        todayColumn! * columnWidth + 2,
         0,
-        columnWidth,
+        math.max(0.0, columnWidth - 4),
         size.height,
       );
-      canvas.drawRect(column, paint..color = todayBackground);
-    }
-
-    final verticalLine = Paint()
-      ..color = surfaceColor.withValues(alpha: 0.09)
-      ..strokeWidth = 1;
-    for (var day = 0; day < 7; day++) {
-      final x = day * columnWidth;
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), verticalLine);
-    }
-
-    for (var section = 1; section < sectionTimes.length; section++) {
-      final y = section * rowHeight;
-      final isMajorBreak = section == 5 || section == 10;
-      final linePaint = Paint()
-        ..color = surfaceColor.withValues(alpha: isMajorBreak ? 0.20 : 0.09)
-        ..strokeWidth = isMajorBreak ? 1.25 : 1;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          column,
+          bottomLeft: radius,
+          bottomRight: radius,
+        ),
+        paint..color = todayBackground,
+      );
     }
   }
 
