@@ -293,7 +293,6 @@ class _TimelineNowPainter extends CustomPainter {
         ..color = color
         ..strokeWidth = 1.5,
     );
-    canvas.drawCircle(Offset(nowX, 3), 3, Paint()..color = color);
     canvas.restore();
   }
 
