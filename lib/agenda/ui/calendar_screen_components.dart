@@ -102,6 +102,7 @@ class _AgendaOverflowMenu extends StatelessWidget {
     required this.customSyncEnabled,
     required this.onCustomSync,
     required this.onOpenDeletedDeadlines,
+    this.buttonStyle,
   });
 
   final List<String> terms;
@@ -113,6 +114,7 @@ class _AgendaOverflowMenu extends StatelessWidget {
   final bool customSyncEnabled;
   final VoidCallback onCustomSync;
   final VoidCallback onOpenDeletedDeadlines;
+  final ButtonStyle? buttonStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +147,7 @@ class _AgendaOverflowMenu extends StatelessWidget {
           ),
       ],
       builder: (context, menu, isOpen) => IconButton(
+        style: buttonStyle,
         tooltip: l10n.more,
         onPressed: () => isOpen ? menu.close() : menu.open(),
         icon: const Icon(Icons.more_horiz_rounded),

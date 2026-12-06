@@ -6,6 +6,7 @@ import 'package:bitree/core/time.dart';
 import 'package:bitree/ui/app_menu_trigger.dart';
 import 'package:bitree/ui/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/test_app.dart';
@@ -84,6 +85,8 @@ void main() {
 
   for (final (size, scale) in [
     (const Size(320, 640), 1.0),
+    (const Size(360, 800), 1.0),
+    (const Size(390, 844), 1.0),
     (const Size(390, 844), 1.8),
     (const Size(1200, 800), 1.0),
   ]) {
@@ -115,6 +118,14 @@ void main() {
         final trigger = find.byType(AppMenuTrigger);
         expect(tester.getSize(trigger).width, lessThan(150));
         expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: trigger, matching: find.byType(Text)),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
+        expect(
           _shape(tester, trigger).borderRadius,
           const BorderRadius.all(Radius.circular(10)),
         );
@@ -135,6 +146,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('小组讨论'), findsNothing);
         expect(find.text('第五章作业'), findsWidgets);
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: trigger, matching: find.byType(Text)),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
         expect(
           tester
               .widget<AppMenuArrow>(

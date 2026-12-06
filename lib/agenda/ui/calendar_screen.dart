@@ -236,6 +236,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
       );
     }
 
+    final compactActions = MediaQuery.sizeOf(context).width < 440;
+    final actionStyle = compactActions
+        ? IconButton.styleFrom(
+            minimumSize: const Size(40, 40),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          )
+        : null;
     return AppPage(
       maxWidth: double.infinity,
       backgroundColor: timeline
@@ -243,13 +251,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           : (dark ? scheme.surface : scheme.surfaceContainerLow),
       title: Row(
         children: [
-          Flexible(
-            child: Text(
-              l10n.agendaTitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          Text(l10n.agendaTitle),
           const SizedBox(width: 6),
           Flexible(
             child: _AgendaKindFilter(
@@ -261,6 +263,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       actions: [
         IconButton(
+          style: actionStyle,
           tooltip: timeline
               ? l10n.agendaSwitchToList
               : l10n.agendaSwitchToTimeline,
@@ -272,6 +275,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         ),
         IconButton(
+          style: actionStyle,
           tooltip: l10n.add,
           onPressed: controller.agenda.ready && !controller.agenda.busy
               ? () => editAgenda(
@@ -298,6 +302,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onCustomSync: () => customizeSync(context, controller),
           onOpenDeletedDeadlines: () =>
               showDeletedDeadlines(context, controller.agenda),
+          buttonStyle: actionStyle,
         ),
       ],
       child: IndexedStack(

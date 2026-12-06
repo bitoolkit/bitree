@@ -141,8 +141,8 @@ class CalendarBlockTile extends StatelessWidget {
                 }
 
                 final narrow = constraints.maxWidth < 100;
-                final horizontalPadding = narrow ? 2.5 : 10.0;
-                final verticalPadding = narrow ? 4.0 : 7.0;
+                final horizontalPadding = narrow ? 3.5 : 10.0;
+                final verticalPadding = narrow ? 4.5 : 7.0;
                 final spacing = narrow ? 2.5 : 4.0;
                 final contentWidth =
                     constraints.maxWidth - horizontalPadding * 2;
@@ -152,8 +152,8 @@ class CalendarBlockTile extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
 
-                final fontSize = narrow ? 10.5 : 13.5;
-                final locationFontSize = narrow ? 9.5 : 12.0;
+                final fontSize = narrow ? 11.5 : 13.5;
+                final locationFontSize = narrow ? 10.5 : 12.0;
                 final showBadge =
                     constraints.maxHeight >= 48 * scale &&
                     (exam || items.length > 1);
@@ -179,8 +179,7 @@ class CalendarBlockTile extends StatelessWidget {
                     .join('\n');
                 final titleStyle = TextStyle(
                   fontSize: fontSize,
-                  height: narrow ? 1.24 : 1.32,
-                  letterSpacing: narrow ? -0.15 : -0.1,
+                  height: narrow ? 1.26 : 1.32,
                   fontWeight: FontWeight.w600,
                   color: foreground,
                 );

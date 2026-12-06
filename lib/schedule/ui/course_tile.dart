@@ -33,11 +33,8 @@ class CourseTile extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final scheme = theme.colorScheme;
     final colors = courseColors(context, course);
-    final effectiveFill = dark
-        ? colors.fill
-        : Color.lerp(colors.fill, scheme.surface, isToday ? 0.24 : 0.42)!;
+    final effectiveFill = colors.fill;
     final titleInk = _tintedInk(
       colors.text,
       colors.accent,
@@ -72,8 +69,8 @@ class CourseTile extends StatelessWidget {
               borderRadius: AppCorners.compact,
               side: isToday
                   ? BorderSide(
-                      color: colors.accent.withValues(alpha: 0.42),
-                      width: 1,
+                      color: colors.accent.withValues(alpha: 0.55),
+                      width: 1.5,
                     )
                   : BorderSide.none,
             ),
@@ -83,20 +80,20 @@ class CourseTile extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final narrow = constraints.maxWidth < 100;
-                  final fontSize = narrow ? 10.5 : 13.5;
+                  final fontSize = narrow ? 11.5 : 13.5;
                   final media = MediaQuery.of(context);
                   final scale = media.textScaler.scale(1);
                   final compact = constraints.maxHeight < 40 * scale;
 
                   final leftPad = compact
                       ? 2.0
-                      : (narrow ? 2.5 : 10.0);
+                      : (narrow ? 3.5 : 10.0);
                   final rightPad = compact
                       ? 2.0
-                      : (narrow ? 2.5 : 10.0);
+                      : (narrow ? 3.5 : 10.0);
                   final verticalPadding = compact
                       ? 0.0
-                      : (narrow ? 4.0 : 8.0);
+                      : (narrow ? 4.5 : 8.0);
                   final spacing = narrow ? 2.5 : 4.0;
                   final width = constraints.maxWidth - leftPad - rightPad;
                   final available =
@@ -109,14 +106,13 @@ class CourseTile extends StatelessWidget {
                     final defaults = DefaultTextStyle.of(context);
                     final titleStyle = TextStyle(
                       fontSize: fontSize,
-                      height: narrow ? 1.24 : 1.32,
-                      letterSpacing: narrow ? -0.15 : -0.1,
+                      height: narrow ? 1.26 : 1.32,
                       fontWeight: FontWeight.w600,
                       color: titleInk,
                     );
                     final roomStyle = TextStyle(
-                      fontSize: narrow ? 9.5 : fontSize - 1.5,
-                      height: narrow ? 1.2 : 1.28,
+                      fontSize: narrow ? 10.5 : fontSize - 1.5,
+                      height: narrow ? 1.22 : 1.28,
                       fontFeatures: const [FontFeature.tabularFigures()],
                       color: secondaryInk,
                     );
@@ -269,32 +265,13 @@ class CourseTile extends StatelessWidget {
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Flat crystalline surface wash in light mode (today stays slightly richer).
-                      if (!dark)
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: ColoredBox(
-                              color: scheme.surface.withValues(
-                                alpha: isToday ? 0.24 : 0.42,
-                              ),
-                            ),
-                          ),
-                        ),
                       if (progress case final value?)
                         Align(
                           alignment: Alignment.topCenter,
                           child: FractionallySizedBox(
                             widthFactor: 1,
                             heightFactor: value.clamp(0.0, 1.0).toDouble(),
-                            child: ColoredBox(
-                              color: dark
-                                  ? colors.elapsedFill
-                                  : Color.lerp(
-                                      colors.elapsedFill,
-                                      scheme.surface,
-                                      0.22,
-                                    )!,
-                            ),
+                            child: ColoredBox(color: colors.elapsedFill),
                           ),
                         ),
                       // Subtle hairline edge on non-today cards.

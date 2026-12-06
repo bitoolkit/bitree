@@ -125,7 +125,7 @@ class _PeriodLabel extends StatelessWidget {
                         fontSize: 9.5,
                         height: 1.2,
                         fontFeatures: const [FontFeature.tabularFigures()],
-                        color: scheme.onSurfaceVariant.withValues(alpha: 0.72),
+                        color: scheme.onSurfaceVariant.withValues(alpha: 0.82),
                       ),
                     ),
                   ),

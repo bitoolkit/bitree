@@ -36,7 +36,9 @@ class AppMenuTrigger extends StatelessWidget {
           backgroundColor: isOpen
               ? scheme.primaryContainer
               : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(0, 36),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           alignment: Alignment.centerLeft,
           textStyle: textStyle ?? Theme.of(context).textTheme.bodyMedium,
         ),
@@ -46,7 +48,7 @@ class AppMenuTrigger extends StatelessWidget {
             Flexible(
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 2),
             AppMenuArrow(isOpen: isOpen),
           ],
         ),

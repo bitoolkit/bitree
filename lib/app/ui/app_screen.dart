@@ -94,7 +94,9 @@ class _AppScreenState extends State<AppScreen> {
   Widget _build(BuildContext context, DateTime now) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final useSidebar = MediaQuery.sizeOf(context).width >= 900;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final useRail = screenWidth >= 900 && screenWidth < 1280;
+    final useSidebar = screenWidth >= 1280;
     final body = Stack(
       fit: StackFit.expand,
       children: [
@@ -154,8 +156,71 @@ class _AppScreenState extends State<AppScreen> {
                   Expanded(child: body),
                 ],
               )
+            : useRail
+            ? Row(
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? scheme.surfaceContainerLowest
+                          : scheme.surfaceContainerLow,
+                      border: Border(
+                        right: BorderSide(
+                          color: scheme.outlineVariant.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ),
+                    child: NavigationRail(
+                      minWidth: 76,
+                      groupAlignment: -0.9,
+                      backgroundColor: Colors.transparent,
+                      labelType: NavigationRailLabelType.all,
+                      selectedIndex: _tab,
+                      onDestinationSelected: (value) =>
+                          setState(() => _tab = value),
+                      leading: Padding(
+                        padding: const EdgeInsets.only(top: 10, bottom: 16),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/brand/bitree.png',
+                            width: 30,
+                            height: 30,
+                            errorBuilder: (_, _, _) => Icon(
+                              Icons.eco_rounded,
+                              size: 24,
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      destinations: [
+                        for (final (i, dest) in _navDestinations(l10n).indexed)
+                          NavigationRailDestination(
+                            icon: i == 1
+                                ? _AgendaNavigationIcon(
+                                    agenda: widget.controller.agenda,
+                                    now: now,
+                                    icon: dest.icon,
+                                  )
+                                : Icon(dest.icon),
+                            selectedIcon: i == 1
+                                ? _AgendaNavigationIcon(
+                                    agenda: widget.controller.agenda,
+                                    now: now,
+                                    icon: dest.selectedIcon,
+                                  )
+                                : Icon(dest.selectedIcon),
+                            label: Text(dest.label),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: body),
+                ],
+              )
             : body,
-        bottomNavigationBar: useSidebar
+        bottomNavigationBar: (useSidebar || useRail)
             ? null
             : DecoratedBox(
                 decoration: BoxDecoration(
@@ -254,7 +319,7 @@ class _DesktopSidebar extends StatelessWidget {
       ];
 
       return Container(
-        width: 224,
+        width: 196,
         decoration: BoxDecoration(
           color: dark ? scheme.surfaceContainerLowest : scheme.surfaceContainerLow,
           border: Border(

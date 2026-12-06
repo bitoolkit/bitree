@@ -114,11 +114,11 @@ void main() {
           final side = (material.shape! as RoundedRectangleBorder).side;
           if (dayOffset == 0) {
             expect(side.style, BorderStyle.solid);
-            expect(side.width, 1);
+            expect(side.width, 1.5);
             expect(
               side.color,
               courseColors(tester.element(tile), shownCourse).accent.withValues(
-                alpha: 0.42,
+                alpha: 0.55,
               ),
             );
           } else {
