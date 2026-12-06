@@ -38,14 +38,6 @@ ThemeData bitreeTheme(
         onSecondaryContainer: dark
             ? const Color(0xFFE8E8E8)
             : const Color(0xFF292929),
-        error: dark ? const Color(0xFFF28B82) : const Color(0xFFC93636),
-        onError: dark ? const Color(0xFF4A1210) : Colors.white,
-        errorContainer: dark
-            ? const Color(0xFF3A1D1D)
-            : const Color(0xFFFCECEC),
-        onErrorContainer: dark
-            ? const Color(0xFFFCD5D2)
-            : const Color(0xFF7B1E1E),
         surface: dark ? const Color(0xFF171717) : Colors.white,
         onSurface: dark ? const Color(0xFFE8E8E8) : const Color(0xFF242424),
         onSurfaceVariant: dark

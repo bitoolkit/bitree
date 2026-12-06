@@ -145,12 +145,6 @@ class CoursePalette {
       onPrimaryContainer: dark ? text : Color.lerp(text, primary, 0.25)!,
       secondaryContainer: Color.lerp(base, text, dark ? 0.14 : 0.09)!,
       onSecondaryContainer: text,
-      error: dark ? const Color(0xFFF28B82) : const Color(0xFFC93636),
-      onError: dark ? const Color(0xFF4A1210) : Colors.white,
-      errorContainer: dark ? const Color(0xFF3A1D1D) : const Color(0xFFFCECEC),
-      onErrorContainer: dark
-          ? const Color(0xFFFCD5D2)
-          : const Color(0xFF7B1E1E),
       surface: base,
       onSurface: text,
       onSurfaceVariant: Color.lerp(text, base, 0.32)!,
