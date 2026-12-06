@@ -48,33 +48,33 @@ Future<List<AgendaEntry>> fetchEclassDeadlines(SchoolSession session) async {
   ];
 }
 
+const _coursePageSize = 10;
+
 Future<List<_EclassTask>> _courseTasks(SchoolSession session) async {
-  final courses = <Map<String, dynamic>>[];
-  var page = 1;
-  while (true) {
-    final response = await _eclassJson(
-      session,
-      '/api/my-courses',
-      body: {
-        'page': page,
-        'page_size': 100,
-        'fields': 'id,name',
-        'conditions': {},
-      },
-    );
-    final rows = [
-      for (final value in jsonListField(response, 'courses'))
-        jsonObject(value, 'courses[]'),
-    ];
-    courses.addAll(rows);
-    final pagesValue = response['pages'];
-    final pages = pagesValue == null
-        ? null
-        : pagesValue is num
-        ? pagesValue
-        : throw const FormatException('pages 格式不正确');
-    if (pages != null ? page >= pages : rows.length < 100) break;
-    page++;
+  final first = await _coursePage(session, 1);
+  final courses = [...first.rows];
+  if (first.pages case final pages?) {
+    if (pages > 1) {
+      final rest = await Future.wait([
+        for (var page = 2; page <= pages; page++) _coursePage(session, page),
+      ], eagerError: true);
+      for (final result in rest) {
+        courses.addAll(result.rows);
+      }
+    }
+  } else if (first.rows.length >= _coursePageSize) {
+    var page = 2;
+    while (true) {
+      final next = await _coursePage(session, page);
+      courses.addAll(next.rows);
+      if (next.rows.isEmpty ||
+          (next.pages != null
+              ? page >= next.pages!
+              : next.rows.length < _coursePageSize)) {
+        break;
+      }
+      page++;
+    }
   }
 
   final outcomes = await Future.wait([
@@ -102,6 +102,33 @@ Future<List<_EclassTask>> _courseTasks(SchoolSession session) async {
     Error.throwWithStackTrace(firstFailure, firstStack!);
   }
   return result;
+}
+
+Future<({List<Map<String, dynamic>> rows, int? pages})> _coursePage(
+  SchoolSession session,
+  int page,
+) async {
+  final response = await _eclassJson(
+    session,
+    '/api/my-courses',
+    body: {
+      'page': page,
+      'page_size': _coursePageSize,
+      'fields': 'id,name',
+      'conditions': {},
+    },
+  );
+  final rows = [
+    for (final value in jsonListField(response, 'courses'))
+      jsonObject(value, 'courses[]'),
+  ];
+  final pagesValue = response['pages'];
+  final pages = pagesValue == null
+      ? null
+      : pagesValue is num
+      ? pagesValue.toInt()
+      : throw const FormatException('pages 格式不正确');
+  return (rows: rows, pages: pages);
 }
 
 Future<_CourseTasks> _courseTasksFor(

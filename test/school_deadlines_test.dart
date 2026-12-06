@@ -127,6 +127,73 @@ void main() {
     );
   });
 
+  test('Eclass fetches /api/my-courses in small pages concurrently', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final courseRequests = <Map<String, dynamic>>[];
+    server.listen((request) async {
+      final path = request.uri.path;
+      if (path == '/zy-eclass.bit.edu.cn/api/my-courses') {
+        final body = jsonDecode(
+          await utf8.decoder.bind(request).join(),
+        ) as Map<String, dynamic>;
+        courseRequests.add(body);
+        final page = body['page'] as int;
+        respondJson(request, {
+          'courses': [
+            {'id': page, 'name': '课程$page'},
+          ],
+          'pages': 3,
+        });
+      } else if (path.endsWith('/activities')) {
+        final id = request.uri.pathSegments[3];
+        respondJson(request, {
+          'activities': [
+            {
+              'id': int.parse(id) * 10,
+              'type': 'homework',
+              'title': '作业$id',
+              'end_time': '2026-11-02T15:59:00Z',
+            },
+          ],
+        });
+      } else if (path.endsWith('/submission-status')) {
+        respondJson(request, {'homework_activities': []});
+      } else if (path.startsWith('/zy-eclass.bit.edu.cn/api/activities/')) {
+        respondJson(request, {'user_submit_count': 0});
+      } else if (path.endsWith('/exam-list')) {
+        respondJson(request, {'exams': [], 'pages': 1});
+      } else {
+        request.response.statusCode = HttpStatus.notFound;
+      }
+      await request.response.close();
+    });
+
+    SchoolSession? session;
+    addTearDown(() => session?.close());
+    final entries = await HttpOverrides.runWithHttpOverrides(() {
+      session = SchoolSession(
+        network: SchoolNetwork.campus,
+        storage: MemorySchoolStorage(),
+      );
+      return fetchEclassDeadlines(session!);
+    }, LocalHttpOverrides(server.port));
+
+    expect(courseRequests, hasLength(3));
+    expect(
+      courseRequests.map((req) => req['page_size']),
+      everyElement(10),
+    );
+    expect(
+      courseRequests.map((req) => req['page']),
+      unorderedEquals([1, 2, 3]),
+    );
+    expect(
+      entries.map((entry) => entry.id),
+      unorderedEquals(['eclass-10', 'eclass-20', 'eclass-30']),
+    );
+  });
+
   test('Eclass courses scan concurrently within the request limit', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
