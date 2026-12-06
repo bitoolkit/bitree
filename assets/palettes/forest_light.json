@@ -1,0 +1,14 @@
+{
+  "name": "Misty Moss",
+  "brightness": "light",
+  "primary": "#2C6E4D",
+  "base": "#EEF5EC",
+  "text": "#1C2B23",
+  "northTeaching": "#2A688A",
+  "wencui": "#2C6E4D",
+  "southScience": "#9B6E18",
+  "eastFacilities": "#7A5088",
+  "southEngineering": "#B45338",
+  "neutral": "#53665C",
+  "agenda": "#2C6E4D"
+}

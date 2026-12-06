@@ -33,10 +33,10 @@
 | `neutral` | 无法识别区域的课程强调色 |
 | `agenda` | 普通日程及手动 DDL 强调色 |
 
-底色统一为 `base` 向对应强调色混入 24% 的结果，边框使用强调色，文字使用 `text`。浅色配色通常应选择浅基础色、深文字和深强调色，深色配色通常相反。
+底色在 Oklab 感知均匀色彩空间中由 `base` 与对应强调色融合生成（浅色通透柔光、深色深邃高对比，避免线性混色发灰发脏），边框使用强调色，文字使用 `text`。浅色配色通常应选择浅基础色、深文字和深强调色，深色配色通常相反。
 
 浅色和深色模式分别保存所选配色。导入成功后自动选中对应模式的配色；应用内保存完整内容，可以移动或删除原文件。导入失败或取消选择文件会保留原选择。每个自定义配色旁有删除按钮；删除正在使用的配色后，该模式恢复为默认。内置配色无法删除。
 
-默认配色为经典铜色主题；内置浅色配色包含 `Slate Blue`、`Catppuccin Latte`、`Nord`、`Rosé Pine Dawn`、`Tokyo Night Day`、`Everforest`、`Gruvbox`、`Solarized`，内置深色配色包含 `Slate Blue`、`Catppuccin Mocha`、`Catppuccin Macchiato`、`Catppuccin Frappé`、`Nord`、`Rosé Pine`、`Tokyo Night`、`Everforest`、`Gruvbox`、`Solarized`。
+默认配色为经典铜色主题；内置浅色配色包含 `Slate Blue`、`Warm Paper`、`Misty Moss`、`Sea Glass`、`Wisteria`、`Rosé Pine Dawn`、`Catppuccin Latte`、`Nord`，内置深色配色包含 `Slate Blue`、`Espresso`、`Deep Forest`、`Deep Ocean`、`Midnight Indigo`、`Rosé Pine`、`Catppuccin Mocha`、`Catppuccin Macchiato`、`Catppuccin Frappé`、`Nord`。
 
 选中调色板后会同时切换应用全局主题（页面背景、导航底面、主色、按钮与文字）以及课程和普通日程块；主页考试、时间轴平台来源色和逾期 DDL 错误色沿用原有语义规则。Android 12+ 启用全局系统调色板且系统提供可用颜色时，系统颜色优先；Android 小组件独立的系统课程配色开关同样具有优先级。

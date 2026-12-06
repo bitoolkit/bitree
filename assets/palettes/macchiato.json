@@ -1,8 +1,9 @@
 {
   "name": "Catppuccin Macchiato",
   "brightness": "dark",
-  "base": "#24273A",
-  "text": "#CAD3F5",
+  "primary": "#8AADF4",
+  "base": "#1F2234",
+  "text": "#D6DEF8",
   "northTeaching": "#8AADF4",
   "wencui": "#A6DA95",
   "southScience": "#EED49F",

@@ -102,15 +102,15 @@ void main() {
       for (final label in [
         '默认',
         'Slate Blue',
+        'Espresso',
+        'Deep Forest',
+        'Deep Ocean',
+        'Midnight Indigo',
+        'Rosé Pine',
         'Catppuccin Mocha',
         'Catppuccin Macchiato',
         'Catppuccin Frappé',
         'Nord',
-        'Rosé Pine',
-        'Tokyo Night',
-        'Everforest',
-        'Gruvbox',
-        'Solarized',
       ]) {
         expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
       }
@@ -192,13 +192,13 @@ void main() {
         for (final label in [
           '默认',
           'Slate Blue',
+          'Warm Paper',
+          'Misty Moss',
+          'Sea Glass',
+          'Wisteria',
+          'Rosé Pine Dawn',
           'Catppuccin Latte',
           'Nord',
-          'Rosé Pine Dawn',
-          'Tokyo Night Day',
-          'Everforest',
-          'Gruvbox',
-          'Solarized',
         ]) {
           expect(find.widgetWithText(AppMenuItemButton, label), findsOneWidget);
         }

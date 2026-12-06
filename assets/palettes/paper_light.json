@@ -1,0 +1,14 @@
+{
+  "name": "Warm Paper",
+  "brightness": "light",
+  "primary": "#B2502A",
+  "base": "#FAF2E2",
+  "text": "#2A221B",
+  "northTeaching": "#2B5F82",
+  "wencui": "#36704C",
+  "southScience": "#A46916",
+  "eastFacilities": "#7E4E7B",
+  "southEngineering": "#B84F2D",
+  "neutral": "#6B5E52",
+  "agenda": "#B2502A"
+}

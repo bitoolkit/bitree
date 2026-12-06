@@ -1,0 +1,14 @@
+{
+  "name": "Espresso",
+  "brightness": "dark",
+  "primary": "#E8A95C",
+  "base": "#1C1713",
+  "text": "#F2E9DB",
+  "northTeaching": "#7DB6C4",
+  "wencui": "#9DC27E",
+  "southScience": "#E8BA66",
+  "eastFacilities": "#D498B8",
+  "southEngineering": "#E88B63",
+  "neutral": "#B0A292",
+  "agenda": "#E8A95C"
+}

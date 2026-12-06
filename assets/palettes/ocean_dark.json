@@ -1,0 +1,14 @@
+{
+  "name": "Deep Ocean",
+  "brightness": "dark",
+  "primary": "#5FD1C8",
+  "base": "#0E1F28",
+  "text": "#E2F1F3",
+  "northTeaching": "#6DB8F2",
+  "wencui": "#5FD1C8",
+  "southScience": "#E6C06A",
+  "eastFacilities": "#B59DF0",
+  "southEngineering": "#F08B74",
+  "neutral": "#8DAAB5",
+  "agenda": "#5FD1C8"
+}

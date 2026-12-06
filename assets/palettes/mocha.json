@@ -1,8 +1,9 @@
 {
   "name": "Catppuccin Mocha",
   "brightness": "dark",
-  "base": "#1E1E2E",
-  "text": "#CDD6F4",
+  "primary": "#B4BEFE",
+  "base": "#1B1B2B",
+  "text": "#DCE2FA",
   "northTeaching": "#89B4FA",
   "wencui": "#A6E3A1",
   "southScience": "#F9E2AF",

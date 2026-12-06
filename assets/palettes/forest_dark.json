@@ -1,0 +1,14 @@
+{
+  "name": "Deep Forest",
+  "brightness": "dark",
+  "primary": "#85C898",
+  "base": "#15201B",
+  "text": "#E5F0E8",
+  "northTeaching": "#7AC0D2",
+  "wencui": "#85C898",
+  "southScience": "#E0C074",
+  "eastFacilities": "#CF9AC2",
+  "southEngineering": "#E69474",
+  "neutral": "#97AB9E",
+  "agenda": "#85C898"
+}

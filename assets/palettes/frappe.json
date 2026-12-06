@@ -1,8 +1,9 @@
 {
   "name": "Catppuccin Frappé",
   "brightness": "dark",
-  "base": "#303446",
-  "text": "#C6D0F5",
+  "primary": "#92B0F0",
+  "base": "#242838",
+  "text": "#D6DEF7",
   "northTeaching": "#8CAAEE",
   "wencui": "#A6D189",
   "southScience": "#E5C890",

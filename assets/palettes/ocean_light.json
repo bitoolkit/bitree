@@ -1,0 +1,14 @@
+{
+  "name": "Sea Glass",
+  "brightness": "light",
+  "primary": "#176E7D",
+  "base": "#E9F5F4",
+  "text": "#162C33",
+  "northTeaching": "#1F689C",
+  "wencui": "#1C7A68",
+  "southScience": "#9B6D16",
+  "eastFacilities": "#6852A0",
+  "southEngineering": "#BA4F3D",
+  "neutral": "#4E6870",
+  "agenda": "#176E7D"
+}

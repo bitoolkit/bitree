@@ -44,29 +44,41 @@ class _PaletteSettingsState extends State<PaletteSettings> {
     }
   }
 
+  List<Color> _defaultAccents(Brightness brightness, ColorScheme scheme) => [
+    scheme.primary,
+    brightness == Brightness.dark
+        ? const Color(0xFF72C79A)
+        : const Color(0xFF287556),
+    brightness == Brightness.dark
+        ? const Color(0xFF8CB9F2)
+        : const Color(0xFF2E5D94),
+  ];
+
   Widget _selection(Brightness brightness) {
     final l10n = context.l10n;
     final settings = widget.settings;
     final selected = settings.paletteIdFor(brightness);
     final defaultScheme = bitreeTheme(brightness).colorScheme;
+    final defaultAccents = _defaultAccents(brightness, defaultScheme);
     final palettes = settings.palettesFor(brightness);
-    final choices = <(String?, String, Color, Color)>[
-      (null, l10n.defaultPalette, defaultScheme.surface, defaultScheme.primary),
+    final choices = <(String?, String, Color, List<Color>)>[
+      (null, l10n.defaultPalette, defaultScheme.surface, defaultAccents),
       for (final entry in palettes.entries)
         (
           entry.key,
           entry.value.name,
           entry.value.baseColor,
-          entry.value.primaryColor,
+          entry.value.previewAccents,
         ),
     ];
+    final active = settings.paletteFor(brightness);
     return LayoutBuilder(
       builder: (context, constraints) => AppMenuAnchor(
         menuWidth: constraints.maxWidth,
         menuChildren: [
-          for (final (id, name, base, primary) in choices)
+          for (final (id, name, base, accents) in choices)
             AppMenuItemButton(
-              leadingIcon: _PaletteDots(base: base, primary: primary),
+              leadingIcon: _PaletteSwatch(base: base, accents: accents),
               selected: selected == id,
               onPressed: () => settings.setCoursePalette(brightness, id),
               child: Text(name),
@@ -80,10 +92,18 @@ class _PaletteSettingsState extends State<PaletteSettings> {
                 ? l10n.darkModePalette
                 : l10n.lightModePalette,
           ),
-          subtitle: Text(
-            settings.paletteFor(brightness)?.name ?? l10n.defaultPalette,
+          subtitle: Text(active?.name ?? l10n.defaultPalette),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _PaletteSwatch(
+                base: active?.baseColor ?? defaultScheme.surface,
+                accents: active?.previewAccents ?? defaultAccents,
+              ),
+              const SizedBox(width: 8),
+              AppMenuArrow(isOpen: isOpen),
+            ],
           ),
-          trailing: AppMenuArrow(isOpen: isOpen),
           onTap: () => isOpen ? menu.close() : menu.open(),
         ),
       ),
@@ -105,6 +125,10 @@ class _PaletteSettingsState extends State<PaletteSettings> {
       for (final entry in widget.settings.customPalettes.entries)
         ListTile(
           contentPadding: const EdgeInsets.symmetric(vertical: 2),
+          leading: _PaletteSwatch(
+            base: entry.value.baseColor,
+            accents: entry.value.previewAccents,
+          ),
           title: Text(entry.value.name),
           subtitle: Text(
             entry.value.brightness == Brightness.dark
@@ -125,28 +149,40 @@ class _PaletteSettingsState extends State<PaletteSettings> {
   );
 }
 
-class _PaletteDots extends StatelessWidget {
-  const _PaletteDots({required this.base, required this.primary});
+class _PaletteSwatch extends StatelessWidget {
+  const _PaletteSwatch({required this.base, required this.accents});
 
   final Color base;
-  final Color primary;
+  final List<Color> accents;
 
   @override
   Widget build(BuildContext context) {
     final border = Theme.of(context).colorScheme.outlineVariant
         .withValues(alpha: 0.9);
-    Widget dot(Color color) => Container(
-      width: 11,
-      height: 11,
+    return Container(
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
+        color: base,
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: border),
       ),
-    );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [dot(base), const SizedBox(width: 4), dot(primary)],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < accents.length; i++) ...[
+            if (i > 0) const SizedBox(width: 3),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: accents[i],
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

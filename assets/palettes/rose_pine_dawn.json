@@ -1,14 +1,14 @@
 {
   "name": "Rosé Pine Dawn",
   "brightness": "light",
-  "primary": "#905D80",
-  "base": "#FAF4ED",
-  "text": "#35314B",
+  "primary": "#B24F68",
+  "base": "#FCF2EB",
+  "text": "#342947",
   "northTeaching": "#286983",
-  "wencui": "#4A7A68",
-  "southScience": "#A86820",
-  "eastFacilities": "#7C5A96",
-  "southEngineering": "#B44962",
-  "neutral": "#6E6A86",
-  "agenda": "#7C5A96"
+  "wencui": "#3D7866",
+  "southScience": "#A66820",
+  "eastFacilities": "#775596",
+  "southEngineering": "#B64B64",
+  "neutral": "#6B647F",
+  "agenda": "#775596"
 }

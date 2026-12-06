@@ -1,0 +1,14 @@
+{
+  "name": "Wisteria",
+  "brightness": "light",
+  "primary": "#5C4CD6",
+  "base": "#F5F0FA",
+  "text": "#231F3D",
+  "northTeaching": "#2E62C8",
+  "wencui": "#24765E",
+  "southScience": "#A26A16",
+  "eastFacilities": "#734BC4",
+  "southEngineering": "#BF4E3E",
+  "neutral": "#5D5878",
+  "agenda": "#5C4CD6"
+}

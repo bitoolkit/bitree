@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:bitree/app/ui/palette_settings.dart';
+import 'package:bitree/schedule/building_palette.dart';
 import 'package:bitree/ui/course_palette.dart';
 import 'package:bitree/ui/theme.dart';
 import 'package:flutter/material.dart';
@@ -265,4 +267,59 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  test('All built-in palettes maintain WCAG AA contrast across surfaces and blocks', () {
+    double ratio(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+    }
+
+    for (final entry in builtins.entries) {
+      final id = entry.key;
+      final palette = entry.value;
+      final scheme = palette.colorScheme();
+      expect(
+        ratio(scheme.onSurface, scheme.surface),
+        greaterThanOrEqualTo(7.0),
+        reason: '$id primary text contrast',
+      );
+      expect(
+        ratio(scheme.onSurfaceVariant, scheme.surfaceContainer),
+        greaterThanOrEqualTo(4.5),
+        reason: '$id secondary text contrast on container',
+      );
+      expect(
+        ratio(scheme.primary, scheme.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: '$id primary accent contrast on canvas',
+      );
+      expect(
+        ratio(scheme.onPrimary, scheme.primary),
+        greaterThanOrEqualTo(4.5),
+        reason: '$id onPrimary button contrast',
+      );
+      expect(
+        ratio(scheme.onPrimaryContainer, scheme.primaryContainer),
+        greaterThanOrEqualTo(4.5),
+        reason: '$id primaryContainer contrast',
+      );
+      expect(
+        ratio(scheme.onErrorContainer, scheme.errorContainer),
+        greaterThanOrEqualTo(4.5),
+        reason: '$id errorContainer contrast',
+      );
+      for (final area in <CampusArea?>[...CampusArea.values, null]) {
+        final block = palette.colorsFor(area);
+        final fill = Color(block.fill);
+        final text = Color(block.text);
+        final secondary = Color.lerp(fill, text, 0.8)!;
+        expect(
+          ratio(secondary, fill),
+          greaterThanOrEqualTo(4.5),
+          reason: '$id ${area?.name ?? 'neutral'} course block readability',
+        );
+      }
+    }
+  });
 }

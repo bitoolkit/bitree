@@ -1,0 +1,14 @@
+{
+  "name": "Midnight Indigo",
+  "brightness": "dark",
+  "primary": "#85A8FF",
+  "base": "#131726",
+  "text": "#DFE6FC",
+  "northTeaching": "#76B8FF",
+  "wencui": "#75CFA2",
+  "southScience": "#ECC270",
+  "eastFacilities": "#C49DFF",
+  "southEngineering": "#F79678",
+  "neutral": "#96A0C2",
+  "agenda": "#85A8FF"
+}

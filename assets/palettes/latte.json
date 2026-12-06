@@ -1,13 +1,14 @@
 {
   "name": "Catppuccin Latte",
   "brightness": "light",
-  "base": "#EFF1F5",
-  "text": "#4C4F69",
-  "northTeaching": "#1E66F5",
-  "wencui": "#40A02B",
-  "southScience": "#DF8E1D",
-  "eastFacilities": "#8839EF",
-  "southEngineering": "#FE640B",
-  "neutral": "#6C6F85",
-  "agenda": "#4B5ED4"
+  "primary": "#7349D8",
+  "base": "#EFF2FA",
+  "text": "#2D314A",
+  "northTeaching": "#2660D6",
+  "wencui": "#2D7D46",
+  "southScience": "#A96B14",
+  "eastFacilities": "#7849D6",
+  "southEngineering": "#C85328",
+  "neutral": "#5C617D",
+  "agenda": "#5B54D6"
 }

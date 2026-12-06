@@ -2,13 +2,13 @@
   "name": "Rosé Pine",
   "brightness": "dark",
   "primary": "#EBBCBA",
-  "base": "#191724",
-  "text": "#E0DEF4",
-  "northTeaching": "#9CCFD8",
-  "wencui": "#8CC8B8",
+  "base": "#191624",
+  "text": "#E8E3F6",
+  "northTeaching": "#8EC5E8",
+  "wencui": "#8BD1A8",
   "southScience": "#F6C177",
   "eastFacilities": "#C4A7E7",
   "southEngineering": "#EB6F92",
-  "neutral": "#908CAA",
+  "neutral": "#9B95B5",
   "agenda": "#C4A7E7"
 }

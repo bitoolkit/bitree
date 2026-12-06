@@ -27,17 +27,22 @@ double _contrast(Color a, Color b) {
 
 void main() {
   final palettes = testPalettes();
-  test('Agenda colours mix Base with Lavender and share Text', () {
-    for (final (id, base, text, accent) in [
-      ('mocha', 0xFF1E1E2E, 0xFFCDD6F4, 0xFFB4BEFE),
-      ('macchiato', 0xFF24273A, 0xFFCAD3F5, 0xFFB7BDF8),
-      ('frappe', 0xFF303446, 0xFFC6D0F5, 0xFFBABBF1),
+  test('Agenda colours harmonize Base with accent and keep Text readable', () {
+    for (final (id, accent) in [
+      ('mocha', 0xFFB4BEFE),
+      ('macchiato', 0xFFB7BDF8),
+      ('frappe', 0xFFBABBF1),
     ]) {
-      expect(palettes[id]!.agendaColors, (
-        fill: Color.lerp(Color(base), Color(accent), 0.24)!.toARGB32(),
-        text: text,
-        accent: accent,
-      ));
+      final palette = palettes[id]!;
+      final colors = palette.agendaColors;
+      expect(colors.accent, accent);
+      expect(colors.text, palette.colorScheme().onSurface.toARGB32());
+      expect(colors.fill, isNot(palette.baseColor.toARGB32()));
+      expect(colors.fill, isNot(accent));
+      expect(
+        _contrast(Color(colors.text), Color(colors.fill)),
+        greaterThanOrEqualTo(4.5),
+      );
     }
   });
 
