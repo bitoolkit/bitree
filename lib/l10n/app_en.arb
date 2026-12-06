@@ -327,7 +327,7 @@
       }
     }
   },
-  "courseOngoingUntil": "In class · ends {time}",
+  "courseOngoingUntil": "In class  ends {time}",
   "@courseOngoingUntil": {
     "placeholders": {
       "time": {
@@ -679,7 +679,7 @@
   },
   "agendaTailDaysOneDay": "Done today",
   "agendaEndAfterStart": "The end must be later than the start",
-  "agendaReminderOverdue": "{time} · overdue",
+  "agendaReminderOverdue": "{time}  overdue",
   "@agendaReminderOverdue": {
     "placeholders": {
       "time": {
@@ -687,7 +687,7 @@
       }
     }
   },
-  "agendaReminderStarts": "{time} · starts",
+  "agendaReminderStarts": "{time}  starts",
   "@agendaReminderStarts": {
     "placeholders": {
       "time": {
@@ -794,7 +794,7 @@
       }
     }
   },
-  "clearDeadlinesSelection": "{categories} selected · {count} total",
+  "clearDeadlinesSelection": "{categories} selected  {count} total",
   "@clearDeadlinesSelection": {
     "placeholders": {
       "categories": {
@@ -1797,7 +1797,7 @@
   "backToBuilding": "Back to building",
   "backToRoom": "Back to room",
   "mapLoadFailed": "Could not load the map. Try again. Export logs from Settings for details.",
-  "mapLegend": "East ↑ · North ←",
+  "mapLegend": "East ↑  North ←",
   "zoomOut": "Zoom out",
   "zoomIn": "Zoom in",
   "fitFloor": "Fit floor",
@@ -1837,7 +1837,7 @@
       }
     }
   },
-  "wencuiWingFloor": "{wing} · Floor {floor}",
+  "wencuiWingFloor": "{wing}  Floor {floor}",
   "@wencuiWingFloor": {
     "placeholders": {
       "wing": {
@@ -1856,7 +1856,7 @@
       }
     }
   },
-  "wencuiFeatureLocation": "{place} · {feature}",
+  "wencuiFeatureLocation": "{place}  {feature}",
   "@wencuiFeatureLocation": {
     "placeholders": {
       "place": {
@@ -1867,7 +1867,7 @@
       }
     }
   },
-  "wencuiWingFloorRange": "{wing} · Floors {first}–{last}",
+  "wencuiWingFloorRange": "{wing}  Floors {first}–{last}",
   "@wencuiWingFloorRange": {
     "placeholders": {
       "wing": {

@@ -3,13 +3,17 @@ part of 'timetable_grid.dart';
 class _TimetableBackground extends CustomPainter {
   const _TimetableBackground({
     required this.rowHeight,
-    required this.surfaceColor,
+    required this.brightness,
+    required this.stripeColor,
+    required this.dividerColor,
     required this.todayColumn,
     required this.todayBackground,
   });
 
   final double rowHeight;
-  final Color surfaceColor;
+  final Brightness brightness;
+  final Color stripeColor;
+  final Color dividerColor;
   final int? todayColumn;
   final Color todayBackground;
 
@@ -18,8 +22,10 @@ class _TimetableBackground extends CustomPainter {
     final columnWidth = size.width / 7;
     final paint = Paint();
 
-    // Subtle alternating row bands so eyes can track periods across all 7 days.
-    paint.color = surfaceColor.withValues(alpha: 0.032);
+    final dark = brightness == Brightness.dark;
+
+    // Gentle alternating horizontal bands anchor each period row across all 7 days.
+    paint.color = stripeColor.withValues(alpha: dark ? 0.032 : 0.028);
     for (var section = 1; section < sectionTimes.length; section += 2) {
       canvas.drawRect(
         Rect.fromLTWH(0, section * rowHeight, size.width, rowHeight),
@@ -37,28 +43,30 @@ class _TimetableBackground extends CustomPainter {
       canvas.drawRect(column, paint..color = todayBackground);
     }
 
-    final verticalLine = Paint()
-      ..color = surfaceColor.withValues(alpha: 0.09)
+    // Low-contrast horizontal guides (no vertical cage) keep period alignment clear.
+    final rowLine = Paint()
+      ..color = dividerColor.withValues(alpha: dark ? 0.28 : 0.38)
+      ..strokeWidth = 0.75;
+    final breakLine = Paint()
+      ..color = dividerColor.withValues(alpha: dark ? 0.52 : 0.62)
       ..strokeWidth = 1;
-    for (var day = 0; day < 7; day++) {
-      final x = day * columnWidth;
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), verticalLine);
-    }
-
     for (var section = 1; section < sectionTimes.length; section++) {
       final y = section * rowHeight;
       final isMajorBreak = section == 5 || section == 10;
-      final linePaint = Paint()
-        ..color = surfaceColor.withValues(alpha: isMajorBreak ? 0.20 : 0.09)
-        ..strokeWidth = isMajorBreak ? 1.25 : 1;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        isMajorBreak ? breakLine : rowLine,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_TimetableBackground oldDelegate) =>
       rowHeight != oldDelegate.rowHeight ||
-      surfaceColor != oldDelegate.surfaceColor ||
+      brightness != oldDelegate.brightness ||
+      stripeColor != oldDelegate.stripeColor ||
+      dividerColor != oldDelegate.dividerColor ||
       todayColumn != oldDelegate.todayColumn ||
       todayBackground != oldDelegate.todayBackground;
 }
@@ -117,7 +125,7 @@ class _PeriodLabel extends StatelessWidget {
                         fontSize: 9.5,
                         height: 1.2,
                         fontFeatures: const [FontFeature.tabularFigures()],
-                        color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
+                        color: scheme.onSurfaceVariant.withValues(alpha: 0.72),
                       ),
                     ),
                   ),

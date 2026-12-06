@@ -156,7 +156,7 @@ class _EventTimelineEntryState extends State<EventTimelineEntry> {
     final overdue = entry.overdue(now);
     final title = localizedAgendaTitle(l10n, entry);
     final preview = [
-      '${entry.kind.localizedLabel(l10n)} · $title',
+      '${entry.kind.localizedLabel(l10n)}  $title',
       l10n.agendaTimelineStarts(localizedAgendaDateTime(l10n, entry.startsAt)),
       l10n.agendaTimelineEnds(localizedAgendaDateTime(l10n, entry.endsAt!)),
       if (entry.course.isNotEmpty) l10n.agendaTimelineCourse(entry.course),

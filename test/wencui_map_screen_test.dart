@@ -114,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_floor(7), findsOneWidget);
     expect(find.text('F704'), findsOneWidget);
-    expect(find.text('上东 · 左北'), findsOneWidget);
+    expect(find.text('上东  左北'), findsOneWidget);
     final atlas = (await tester.runAsync(WencuiAtlas.load))!;
     final camera = tester
         .widget<InteractiveViewer>(find.byType(InteractiveViewer))

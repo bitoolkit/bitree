@@ -101,21 +101,104 @@ extension _AgendaEditorSections on _AgendaEditorState {
   Widget _colorSelector() {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final selectedLabel =
         _color?.localizedLabel(l10n) ?? l10n.agendaColorDefault;
-    return ListTile(
-      key: const ValueKey('agenda-color-field'),
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: _colorSwatch(
-        theme,
-        _color,
-        key: const ValueKey('agenda-color-current-swatch'),
+    final choices = <AgendaColor?>[null, ...AgendaColor.presets];
+
+    Widget swatchChip(AgendaColor? option) {
+      final selected = _color == option;
+      final fill = option == null
+          ? scheme.surfaceContainerHighest
+          : agendaColorValues(scheme, option).fill;
+      final accent = option == null
+          ? scheme.outline
+          : agendaColorValues(scheme, option).accent;
+      final label = option?.localizedLabel(l10n) ?? l10n.agendaColorDefault;
+      return Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: label,
+          child: InkWell(
+            onTap: _saving ? null : () => _updateColor(option),
+            borderRadius: BorderRadius.circular(18),
+            child: Padding(
+              padding: const EdgeInsets.all(2.5),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 140),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: fill,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? accent : accent.withValues(alpha: 0.7),
+                    width: selected ? 2.5 : 1.5,
+                  ),
+                ),
+                child: selected
+                    ? Icon(Icons.check_rounded, size: 16, color: accent)
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _colorSwatch(
+                theme,
+                _color,
+                key: const ValueKey('agenda-color-current-swatch'),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l10n.agendaColor,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  selectedLabel,
+                  key: const ValueKey('agenda-color-value'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('agenda-color-field'),
+                tooltip: l10n.agendaColorPickerTitle,
+                visualDensity: VisualDensity.compact,
+                onPressed: _saving ? null : _pickColor,
+                icon: const Icon(Icons.colorize_rounded, size: 19),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final option in choices)
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: swatchChip(option))),
+            ],
+          ),
+        ],
       ),
-      title: Text(l10n.agendaColor),
-      subtitle: Text(selectedLabel, key: const ValueKey('agenda-color-value')),
-      trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-      onTap: _saving ? null : _pickColor,
     );
   }
 

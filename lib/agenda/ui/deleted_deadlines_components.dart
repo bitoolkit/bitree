@@ -47,7 +47,7 @@ class _DeletedDeadlineTile extends StatelessWidget {
     final metadata = [
       source,
       if (entry.course.isNotEmpty) entry.course,
-    ].join(' · ');
+    ].join('  ');
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @courseOngoingUntil.
   ///
   /// In en, this message translates to:
-  /// **'In class · ends {time}'**
+  /// **'In class  ends {time}'**
   String courseOngoingUntil(String time);
 
   /// No description provided for @minutesUntilEnd.
@@ -1688,13 +1688,13 @@ abstract class AppLocalizations {
   /// No description provided for @agendaReminderOverdue.
   ///
   /// In en, this message translates to:
-  /// **'{time} · overdue'**
+  /// **'{time}  overdue'**
   String agendaReminderOverdue(String time);
 
   /// No description provided for @agendaReminderStarts.
   ///
   /// In en, this message translates to:
-  /// **'{time} · starts'**
+  /// **'{time}  starts'**
   String agendaReminderStarts(String time);
 
   /// No description provided for @agendaReminderCount.
@@ -1815,7 +1815,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearDeadlinesSelection.
   ///
   /// In en, this message translates to:
-  /// **'{categories} selected · {count} total'**
+  /// **'{categories} selected  {count} total'**
   String clearDeadlinesSelection(int categories, int count);
 
   /// No description provided for @clearDeadlinesWarning.
@@ -4473,7 +4473,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapLegend.
   ///
   /// In en, this message translates to:
-  /// **'East ↑ · North ←'**
+  /// **'East ↑  North ←'**
   String get mapLegend;
 
   /// No description provided for @zoomOut.
@@ -4527,7 +4527,7 @@ abstract class AppLocalizations {
   /// No description provided for @wencuiWingFloor.
   ///
   /// In en, this message translates to:
-  /// **'{wing} · Floor {floor}'**
+  /// **'{wing}  Floor {floor}'**
   String wencuiWingFloor(String wing, int floor);
 
   /// No description provided for @wencuiWing.
@@ -4539,13 +4539,13 @@ abstract class AppLocalizations {
   /// No description provided for @wencuiFeatureLocation.
   ///
   /// In en, this message translates to:
-  /// **'{place} · {feature}'**
+  /// **'{place}  {feature}'**
   String wencuiFeatureLocation(String place, String feature);
 
   /// No description provided for @wencuiWingFloorRange.
   ///
   /// In en, this message translates to:
-  /// **'{wing} · Floors {first}–{last}'**
+  /// **'{wing}  Floors {first}–{last}'**
   String wencuiWingFloorRange(String wing, int first, int last);
 
   /// No description provided for @viewClassroomLocation.

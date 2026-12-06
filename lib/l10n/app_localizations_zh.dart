@@ -482,7 +482,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String courseOngoingUntil(String time) {
-    return '上课中 · $time 下课';
+    return '上课中  $time 下课';
   }
 
   @override
@@ -2475,7 +2475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mapLoadFailed => '地图加载失败，请重试。可在设置中导出日志。';
 
   @override
-  String get mapLegend => '上东 · 左北';
+  String get mapLegend => '上东  左北';
 
   @override
   String get zoomOut => '缩小地图';
@@ -2511,7 +2511,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String wencuiWingFloor(String wing, int floor) {
-    return '$wing · $floor层';
+    return '$wing  $floor层';
   }
 
   @override
@@ -2526,7 +2526,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String wencuiWingFloorRange(String wing, int first, int last) {
-    return '$wing · $first–$last层';
+    return '$wing  $first–$last层';
   }
 
   @override

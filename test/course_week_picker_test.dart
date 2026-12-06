@@ -39,19 +39,17 @@ void main() {
         ),
       );
 
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isNull);
+      expect(find.text('上课周次'), findsOneWidget);
       expect(find.text('已选 1 项'), findsOneWidget);
       expect(find.byType(ActionChip), findsNothing);
-      expect(find.byType(AppSelectionButton), findsNWidgets(7));
-      await tester.tap(find.byType(Checkbox));
+      expect(find.byType(AppSelectionButton), findsNWidgets(8));
+      await tester.tap(find.text('全选'));
       await tester.pump();
       expect(selected, {-2, -1, 1, 2, 3});
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
 
       await tester.tap(find.text('清空'));
       await tester.pump();
       expect(selected, isEmpty);
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
 
       await tester.tap(find.text('小学期'));
       await tester.pump();

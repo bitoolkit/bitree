@@ -4,6 +4,7 @@ import '../../agenda/deadline_cutoff.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/app_page.dart';
 import '../../ui/app_pickers.dart';
+import '../../ui/design.dart';
 import '../settings_controller.dart';
 
 String _clock(BuildContext context, int minute) =>
@@ -119,8 +120,36 @@ class DeadlineCutoffScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                timeTile(start: true),
-                timeTile(start: false),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 160),
+                  opacity: window.enabled ? 1.0 : 0.48,
+                  child: Material(
+                    color: Theme.of(context).brightness == Brightness.dark ? Theme.of(context).colorScheme.surfaceContainerLow : Theme.of(context).colorScheme.surfaceContainerLowest,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppCorners.control,
+                      side: BorderSide(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        timeTile(start: true),
+                        Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+                        ),
+                        timeTile(start: false),
+                      ],
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   _windowSummary(context, window),

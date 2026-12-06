@@ -27,47 +27,47 @@ ThemeData bitreeTheme(
         primary: dark ? const Color(0xFFE5AE8F) : copper,
         onPrimary: dark ? const Color(0xFF301C12) : Colors.white,
         primaryContainer: dark
-            ? const Color(0xFF3B302A)
-            : const Color(0xFFEEE6E0),
+            ? const Color(0xFF382A22)
+            : const Color(0xFFF5ECE6),
         onPrimaryContainer: dark
-            ? const Color(0xFFE9D8CC)
-            : const Color(0xFF493224),
+            ? const Color(0xFFF0DACE)
+            : const Color(0xFF4A2E1E),
         secondaryContainer: dark
-            ? const Color(0xFF343434)
-            : const Color(0xFFE5E5E5),
+            ? const Color(0xFF30333A)
+            : const Color(0xFFE8EAEE),
         onSecondaryContainer: dark
-            ? const Color(0xFFE8E8E8)
-            : const Color(0xFF292929),
+            ? const Color(0xFFECEEF1)
+            : const Color(0xFF1E2024),
         error: dark ? const Color(0xFFF28B82) : const Color(0xFFC93636),
         onError: dark ? const Color(0xFF4A1210) : Colors.white,
         errorContainer: dark
             ? const Color(0xFF3A1D1D)
-            : const Color(0xFFFCECEC),
+            : const Color(0xFFFDEEEE),
         onErrorContainer: dark
             ? const Color(0xFFFCD5D2)
             : const Color(0xFF7B1E1E),
-        surface: dark ? const Color(0xFF171717) : Colors.white,
-        onSurface: dark ? const Color(0xFFE8E8E8) : const Color(0xFF242424),
+        surface: dark ? const Color(0xFF141517) : Colors.white,
+        onSurface: dark ? const Color(0xFFECEEF1) : const Color(0xFF1A1C1E),
         onSurfaceVariant: dark
-            ? const Color(0xFFAAAAAA)
-            : const Color(0xFF666666),
-        surfaceContainerLowest: dark ? const Color(0xFF111111) : Colors.white,
+            ? const Color(0xFF9EA4B0)
+            : const Color(0xFF5E636E),
+        surfaceContainerLowest: dark ? const Color(0xFF0E0F11) : Colors.white,
         surfaceContainerLow: dark
-            ? const Color(0xFF202020)
-            : const Color(0xFFF6F4F2),
+            ? const Color(0xFF1C1E21)
+            : const Color(0xFFF6F7F9),
         surfaceContainer: dark
-            ? const Color(0xFF282828)
-            : const Color(0xFFEFECE9),
+            ? const Color(0xFF24262A)
+            : const Color(0xFFEEEFF2),
         surfaceContainerHigh: dark
-            ? const Color(0xFF303030)
-            : const Color(0xFFE6E2DF),
+            ? const Color(0xFF2C2F34)
+            : const Color(0xFFE6E8EC),
         surfaceContainerHighest: dark
-            ? const Color(0xFF383838)
-            : const Color(0xFFDCD8D4),
-        outline: dark ? const Color(0xFF808080) : const Color(0xFF858585),
+            ? const Color(0xFF353940)
+            : const Color(0xFFDDDFE5),
+        outline: dark ? const Color(0xFF7D828E) : const Color(0xFF808692),
         outlineVariant: dark
-            ? const Color(0xFF3A3A3A)
-            : const Color(0xFFE2DFDC),
+            ? const Color(0xFF2E3138)
+            : const Color(0xFFE4E6EB),
         surfaceTint: Colors.transparent,
       );
   final panelTitle = TextStyle(

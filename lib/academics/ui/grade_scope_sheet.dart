@@ -156,7 +156,7 @@ class _GradeScopeSheetState extends State<_GradeScopeSheet> {
                 [
                   grade.term,
                   widget.record.categoryOf(grade),
-                ].where((value) => value.isNotEmpty).join(' · '),
+                ].where((value) => value.isNotEmpty).join('  '),
               ),
               onChanged: (_) => _update(
                 _scope.copyWith(

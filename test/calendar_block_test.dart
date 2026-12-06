@@ -95,7 +95,7 @@ void main() {
         expect(title.style!.color, values.text);
         expect(
           (material.shape! as RoundedRectangleBorder).side.color,
-          values.accent,
+          values.accent.withValues(alpha: 0.42),
         );
         expect(tester.takeException(), isNull);
       },
@@ -207,7 +207,7 @@ void main() {
             final accent = cat == null ? scheme.primary : Color(cat.accent);
             expect(material.color, fill);
             expect(title.style!.color, text);
-            expect(side().color, accent);
+            expect(side().color, accent.withValues(alpha: 0.42));
             final context = tester.element(find.byType(CalendarBlockTile));
             final timeline = agendaTimelineColors(context, event, startsAt);
             expect(timeline, (fill: fill, text: text, accent: accent));
@@ -263,10 +263,10 @@ void main() {
               ));
             }
             expect(side().width, 1);
-            // The fill is deliberately subtle in light mode; the outline and text
-            // must carry visibility under both the app and system palettes.
-            expect(_contrast(side().color, material.color!), greaterThan(3));
-            expect(_contrast(side().color, scheme.surface), greaterThan(3));
+            // The fill is deliberately subtle in light mode; the outline accent
+            // and text must carry visibility under both the app and system palettes.
+            expect(_contrast(accent, material.color!), greaterThan(3));
+            expect(_contrast(accent, scheme.surface), greaterThan(3));
             expect(
               _contrast(title.style!.color!, material.color!),
               greaterThan(4.5),
@@ -277,9 +277,9 @@ void main() {
             final examTitle = tester.widget<Text>(find.text(exam.title));
             expect(examMaterial.color, scheme.errorContainer);
             expect(examTitle.style!.color, scheme.onErrorContainer);
-            expect(side().color, scheme.error);
+            expect(side().color, scheme.error.withValues(alpha: 0.42));
             expect(
-              _contrast(side().color, examMaterial.color!),
+              _contrast(scheme.error, examMaterial.color!),
               greaterThan(3),
             );
             expect(

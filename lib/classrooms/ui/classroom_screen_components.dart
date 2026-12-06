@@ -1,30 +1,75 @@
 part of 'classroom_screen.dart';
 
-class _QueryFields extends StatelessWidget {
-  const _QueryFields({required this.children});
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.menuChildren,
+    this.active = false,
+  });
 
-  final List<Widget> children;
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final List<Widget> menuChildren;
+  final bool active;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final scale = MediaQuery.textScalerOf(context).scale(1);
-      final minimumWidth = MediaQuery.textScalerOf(context).scale(13) * 8 + 36;
-      final columns = constraints.maxWidth >= 720 * scale
-          ? 4
-          : constraints.maxWidth >= minimumWidth * 2 + 8
-          ? 2
-          : 1;
-      final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
-      return Wrap(
-        spacing: 8,
-        runSpacing: 12,
-        children: [
-          for (final child in children) SizedBox(width: width, child: child),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final foreground = active ? scheme.onPrimaryContainer : scheme.onSurface;
+    return AppMenuAnchor(
+      menuChildren: menuChildren,
+      builder: (context, menu, isOpen) => Semantics(
+        button: true,
+        label: '$semanticsLabel: $label',
+        child: Material(
+          color: active ? scheme.primaryContainer : scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppCorners.control,
+            side: BorderSide(
+              color: active
+                  ? scheme.primary.withValues(alpha: 0.35)
+                  : scheme.outlineVariant.withValues(alpha: 0.55),
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => isOpen ? menu.close() : menu.open(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: active ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        color: foreground,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  IconTheme(data: IconThemeData(color: foreground), child: AppMenuArrow(isOpen: isOpen)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _QueryState extends StatelessWidget {

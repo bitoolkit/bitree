@@ -427,9 +427,7 @@ void main() {
   }
 
   Future<void> openCustom(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('同步'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('自定义同步'));
+    await tester.longPress(find.byTooltip('同步'));
     await tester.pumpAndSettle();
   }
 
@@ -446,8 +444,6 @@ void main() {
         ),
       );
       await tester.tap(find.byTooltip('同步'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('同步全部'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await waitFor(tester, () => service.began.isCompleted);
@@ -472,9 +468,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('同步'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('自定义同步'));
+      await tester.longPress(find.byTooltip('同步'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AppSelectionBar), findsNothing);
@@ -732,7 +726,7 @@ void main() {
         results.values.map((result) => result.outcome),
         everyElement(SyncOutcome.needsLogin),
       );
-      expect(find.text('课表 · 考试安排'), findsOneWidget);
+      expect(find.text('课表  考试安排'), findsOneWidget);
       expect(find.text('重试未完成的内容'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       for (final schoolFirst in [false, true]) {
@@ -1075,10 +1069,8 @@ void main() {
         ),
       );
 
-      // Trigger MOOC sync via SyncButton menu -> Sync all.
+      // Trigger MOOC sync directly via one-tap SyncButton.
       await tester.tap(find.byTooltip('同步'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('同步全部'));
       await tester.pump();
       await waitFor(tester, () => !model.sync.busy);
       await tester.pump();

@@ -18,6 +18,7 @@ class SyncButton extends StatelessWidget {
       final sync = controller.sync;
       final skippedCount = sync.skippedUpdates.length;
       final hasIssues = sync.hasUnresolvedIssues;
+      final hasAlerts = skippedCount > 0 || hasIssues;
       final Widget icon;
       if (sync.busy) {
         icon = const SizedBox.square(
@@ -39,6 +40,7 @@ class SyncButton extends StatelessWidget {
       } else {
         icon = const Icon(Icons.sync_rounded);
       }
+
       return AppMenuAnchor(
         menuChildren: [
           AppMenuItemButton(
@@ -71,17 +73,33 @@ class SyncButton extends StatelessWidget {
               child: Text(l10n.viewSyncProgress),
             ),
         ],
-        builder: (context, menu, isOpen) => IconButton(
-          tooltip: sync.busy ? l10n.viewSyncProgress : l10n.syncTooltip,
-          onPressed: () {
-            if (sync.busy) {
-              if (isOpen) menu.close();
-              showSyncProgress(context, controller);
-            } else {
-              isOpen ? menu.close() : menu.open();
-            }
-          },
-          icon: icon,
+        builder: (context, menu, isOpen) => Tooltip(
+          message: sync.busy ? l10n.viewSyncProgress : l10n.syncTooltip,
+          triggerMode: TooltipTriggerMode.manual,
+          child: GestureDetector(
+            onSecondaryTap: !sync.busy && controller.agenda.ready
+                ? () => isOpen ? menu.close() : menu.open()
+                : null,
+            child: IconButton(
+              onLongPress: !sync.busy && controller.agenda.ready
+                  ? () {
+                      if (isOpen) menu.close();
+                      customizeSync(context, controller);
+                    }
+                  : null,
+              onPressed: () {
+                if (sync.busy) {
+                  if (isOpen) menu.close();
+                  showSyncProgress(context, controller);
+                } else if (hasAlerts) {
+                  isOpen ? menu.close() : menu.open();
+                } else if (controller.agenda.ready) {
+                  startSync(context, controller);
+                }
+              },
+              icon: icon,
+            ),
+          ),
         ),
       );
     },

@@ -313,7 +313,9 @@ class _TimetableGridState extends State<TimetableGrid> {
                               child: CustomPaint(
                                 painter: _TimetableBackground(
                                   rowHeight: rowHeight,
-                                  surfaceColor: scheme.onSurface,
+                                  brightness: Theme.of(context).brightness,
+                                  stripeColor: scheme.onSurface,
+                                  dividerColor: scheme.outlineVariant,
                                   todayColumn: widget.todayColumn,
                                   todayBackground: widget.todayBackground,
                                 ),

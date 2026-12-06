@@ -58,7 +58,8 @@ void main() {
         widget is TextButton &&
             widget.child is Text &&
             (widget.child! as Text).data == '回到本周' ||
-        widget is IconButton && widget.tooltip == '回到本周',
+        widget is IconButton && widget.tooltip == '回到本周' ||
+        widget.key == const ValueKey('return-to-this-week'),
   );
 
   Future<void> showHome(

@@ -77,12 +77,11 @@ void main() {
           case '首页':
             final sync = find.byTooltip('同步').hitTestable();
             expect(sync, findsOneWidget);
-            await tester.tap(sync);
+            await tester.longPress(sync);
             await tester.pumpAndSettle();
-            expect(find.text('同步全部').hitTestable(), findsOneWidget);
             expect(find.text('自定义同步').hitTestable(), findsOneWidget);
             expect(find.text('学分进度').hitTestable(), findsNothing);
-            await tester.tap(find.byTooltip('同步').hitTestable());
+            await tester.tap(find.byTooltip('关闭').hitTestable());
             await tester.pumpAndSettle();
           case '日程':
             final add = find.byTooltip('添加').hitTestable();
@@ -90,8 +89,8 @@ void main() {
             await tester.tap(add);
             await tester.pumpAndSettle();
             expect(find.text('添加日程').hitTestable(), findsOneWidget);
-            expect(find.text('添加 DDL').hitTestable(), findsOneWidget);
-            await tester.tap(find.byTooltip('添加').hitTestable());
+            expect(find.text('DDL').hitTestable(), findsOneWidget);
+            await tester.tap(find.byTooltip('关闭').hitTestable());
             await tester.pumpAndSettle();
           case '工具':
             expect(find.text('成绩与学业').hitTestable(), findsOneWidget);

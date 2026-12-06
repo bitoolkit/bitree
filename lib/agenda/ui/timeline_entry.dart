@@ -388,7 +388,7 @@ String _previewDeadlineLine(AppLocalizations l10n, AgendaEntry entry) {
 }
 
 String _preview(AppLocalizations l10n, AgendaEntry entry, DateTime now) => [
-  '${entry.kind.localizedLabel(l10n)} · ${localizedAgendaTitle(l10n, entry)}',
+  '${entry.kind.localizedLabel(l10n)}  ${localizedAgendaTitle(l10n, entry)}',
   if (entry.isDeadline) _previewDeadlineLine(l10n, entry)
   else if (entry.allDay) ...[
     l10n.agendaTimelineStarts(

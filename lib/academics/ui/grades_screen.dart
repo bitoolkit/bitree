@@ -6,6 +6,8 @@ import '../../l10n/formats.dart';
 import '../../l10n/l10n.dart';
 import '../../sync/controller.dart';
 import '../../sync/ui/sync.dart';
+import '../../ui/app_menu_anchor.dart';
+import '../../ui/app_menu_trigger.dart';
 import '../../ui/design.dart';
 import '../../ui/selection_controls.dart';
 import '../model.dart';
@@ -42,6 +44,13 @@ class _GradesScreenState extends State<GradesScreen> {
               .toList()
             ..sort((a, b) => a.name.compareTo(b.name));
       final stats = AcademicStats(grades);
+      final allTerms =
+          record.grades
+              .map((grade) => grade.term)
+              .where((term) => term.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort((a, b) => b.compareTo(a));
       final terms = stats.courses.map((course) => course.term).toSet().toList()
         ..sort((a, b) => b.compareTo(a));
       final singleTerm = _scope.terms.length == 1 ? _scope.terms.single : null;
@@ -61,6 +70,16 @@ class _GradesScreenState extends State<GradesScreen> {
         title: l10n.gradesAndAcademics,
         loading: controller.school.busy,
         actions: [
+          IconButton(
+            tooltip: l10n.creditProgress,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => CreditProgressScreen(controller: controller),
+              ),
+            ),
+            icon: const Icon(Icons.checklist_rounded),
+          ),
           IconButton(
             tooltip: l10n.gpaRules,
             onPressed: () => showGpaRules(context),
@@ -87,72 +106,214 @@ class _GradesScreenState extends State<GradesScreen> {
                   startSync(context, controller, targets: {SyncTarget.grades}),
             )
           else ...[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                key: const Key('grade-scope-button'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 38),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (allTerms.isNotEmpty)
+                  AppMenuAnchor(
+                    menuChildren: [
+                      AppMenuItemButton(
+                        selected: _scope.terms.isEmpty,
+                        onPressed: () => setState(() {
+                          _scope = _scope.copyWith(terms: const {});
+                          _onlyFailed = false;
+                        }),
+                        child: Text(l10n.allSemesters),
+                      ),
+                      for (final term in allTerms)
+                        AppMenuItemButton(
+                          selected:
+                              _scope.terms.length == 1 &&
+                              _scope.terms.contains(term),
+                          onPressed: () => setState(() {
+                            _scope = _scope.copyWith(terms: {term});
+                            _onlyFailed = false;
+                          }),
+                          child: Text(term),
+                        ),
+                    ],
+                    builder: (context, menu, isOpen) {
+                      final scheme = Theme.of(context).colorScheme;
+                      final active = _scope.terms.isNotEmpty;
+                      final label = _scope.terms.isEmpty
+                          ? l10n.allSemesters
+                          : _scope.terms.length == 1
+                          ? _scope.terms.single
+                          : '${_scope.terms.length} ${l10n.settingsTerm}';
+                      final foreground = active
+                          ? scheme.onPrimaryContainer
+                          : scheme.onSurface;
+                      return Material(
+                        color: active
+                            ? scheme.primaryContainer
+                            : (Theme.of(context).brightness == Brightness.dark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppCorners.control,
+                          side: BorderSide(
+                            color: active
+                                ? scheme.primary.withValues(alpha: 0.35)
+                                : scheme.outlineVariant.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => isOpen ? menu.close() : menu.open(),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.calendar_month_outlined,
+                                  size: 16,
+                                  color: active
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  label,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: foreground,
+                                      ),
+                                ),
+                                const SizedBox(width: 2),
+                                IconTheme(data: IconThemeData(color: foreground), child: AppMenuArrow(isOpen: isOpen)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                  backgroundColor: scopeFiltered
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context).colorScheme.surfaceContainerLow,
-                  foregroundColor: scopeFiltered
-                      ? Theme.of(context).colorScheme.onPrimaryContainer
-                      : Theme.of(context).colorScheme.onSurface,
-                  side: BorderSide(
-                    color: scopeFiltered
-                        ? Theme.of(context).colorScheme.primary
-                              .withValues(alpha: 0.35)
-                        : Theme.of(context).colorScheme.outlineVariant
-                              .withValues(alpha: 0.7),
+                OutlinedButton.icon(
+                  key: const Key('grade-scope-button'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 38),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    backgroundColor: scopeFiltered
+                        ? Theme.of(context).colorScheme.primaryContainer
+                        : (Theme.of(context).brightness == Brightness.dark ? Theme.of(context).colorScheme.surfaceContainerLow : Theme.of(context).colorScheme.surfaceContainerLowest),
+                    foregroundColor: scopeFiltered
+                        ? Theme.of(context).colorScheme.onPrimaryContainer
+                        : Theme.of(context).colorScheme.onSurface,
+                    side: BorderSide(
+                      color: scopeFiltered
+                          ? Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.35)
+                          : Theme.of(context).colorScheme.outlineVariant
+                                .withValues(alpha: 0.7),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final scope = await showGradeScopeSheet(
+                      context,
+                      record: record,
+                      scope: _scope,
+                    );
+                    if (scope == null || !mounted) return;
+                    setState(() {
+                      _scope = scope;
+                      _onlyFailed = false;
+                    });
+                  },
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(
+                    scopeFiltered ? l10n.gradeScopeFiltered : l10n.gradeScope,
                   ),
                 ),
-                onPressed: () async {
-                  final scope = await showGradeScopeSheet(
-                    context,
-                    record: record,
-                    scope: _scope,
-                  );
-                  if (scope == null || !mounted) return;
-                  setState(() {
-                    _scope = scope;
-                    _onlyFailed = false;
-                  });
-                },
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: Text(
-                  scopeFiltered ? l10n.gradeScopeFiltered : l10n.gradeScope,
+                for (final label in [
+                  ..._scope.attributes,
+                  ..._scope.categories,
+                  if (_scope.courseKeys.isNotEmpty)
+                    '${l10n.course}: ${l10n.courseCount(_scope.courseKeys.length)}',
+                ])
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHigh,
+                      borderRadius: AppCorners.compact,
+                    ),
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (scopeFiltered)
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => setState(() {
+                      _scope = const GradeScope();
+                      _onlyFailed = false;
+                    }),
+                    child: Text(l10n.clearSelection),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 14),
+              child: Material(
+                color: Theme.of(context).brightness == Brightness.dark ? Theme.of(context).colorScheme.surfaceContainerLow : Theme.of(context).colorScheme.surfaceContainerLowest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: AppCorners.control,
+                  side: BorderSide(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AcademicSummary(
+                    values: [
+                      (
+                        label: l10n.averageGpa,
+                        value: stats.gpa?.toStringAsFixed(2) ?? '—',
+                      ),
+                      (
+                        label: l10n.weightedAverageScore,
+                        value: stats.averageScore?.toStringAsFixed(1) ?? '—',
+                      ),
+                      (
+                        label: l10n.earnedCredits,
+                        value: creditText(stats.earnedCredits),
+                      ),
+                      (
+                        label: l10n.scoredCourses,
+                        value: l10n.courseCount(stats.scoredCourseCount),
+                      ),
+                      (
+                        label: l10n.atLeast80Ratio,
+                        value: stats.scoredCourseCount > 0
+                            ? '$atLeast80 (${stats.coursesAtLeast80}/${stats.scoredCourseCount})'
+                            : atLeast80,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            AcademicSummary(
-              values: [
-                (
-                  label: l10n.averageGpa,
-                  value: stats.gpa?.toStringAsFixed(2) ?? '—',
-                ),
-                (
-                  label: l10n.weightedAverageScore,
-                  value: stats.averageScore?.toStringAsFixed(1) ?? '—',
-                ),
-                (
-                  label: l10n.earnedCredits,
-                  value: creditText(stats.earnedCredits),
-                ),
-                (
-                  label: l10n.scoredCourses,
-                  value: l10n.courseCount(stats.scoredCourseCount),
-                ),
-                (
-                  label: l10n.coursesAtLeast80,
-                  value: l10n.courseCount(stats.coursesAtLeast80),
-                ),
-                (label: l10n.atLeast80Ratio, value: atLeast80),
-              ],
             ),
             AppSegmentedControl<bool>(
               options: {false: l10n.courseGrades, true: l10n.termPerformance},

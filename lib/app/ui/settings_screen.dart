@@ -99,19 +99,36 @@ class SettingsScreen extends StatelessWidget {
     final divider = Divider(
       height: 1,
       thickness: 1,
-      color: scheme.outlineVariant.withValues(alpha: 0.55),
+      indent: 14,
+      endIndent: 14,
+      color: scheme.outlineVariant.withValues(alpha: 0.45),
     );
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = controller.settings.paletteFor(Theme.of(context).brightness);
+    final activePalette = palette?.name ?? l10n.defaultPalette;
+    final swatchColors = palette?.previewAccents ??
+        [
+          scheme.primary,
+          const Color(0xFF1A5998),
+          const Color(0xFF026947),
+        ];
 
-    Widget section(
-      String title,
-      List<Widget> children, {
-      bool dividers = true,
-    }) => Padding(
-      padding: const EdgeInsets.only(top: 28),
+    Widget cardGroup(List<Widget> children, {bool dividers = true}) => Material(
+      color: dark
+          ? scheme.surfaceContainerLow
+          : scheme.surfaceContainerLowest,
+      elevation: dark ? 0 : 0.4,
+      shadowColor: Colors.black.withValues(alpha: 0.06),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: scheme.outlineVariant.withValues(alpha: dark ? 0.55 : 0.72),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppSectionHeader(title),
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0 && dividers) divider,
             children[i],
@@ -120,28 +137,78 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
 
-    const tilePadding = EdgeInsets.symmetric(vertical: 2);
+    Widget section(
+      String title,
+      List<Widget> children, {
+      bool dividers = true,
+      bool boxed = true,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSectionHeader(title),
+          if (boxed)
+            cardGroup(children, dividers: dividers)
+          else ...[
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0 && dividers) divider,
+              children[i],
+            ],
+          ],
+        ],
+      ),
+    );
+
+    const tilePadding = EdgeInsets.symmetric(horizontal: 14, vertical: 2);
 
     return AppPage(
       title: Text(l10n.navSettings),
-      maxWidth: 720,
+      maxWidth: 820,
+      backgroundColor: dark ? scheme.surface : scheme.surfaceContainerLow,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          SchoolAccount(controller: controller.school),
-          divider,
-          MoocAccountTile(controller: controller.mooc),
-          divider,
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: ListTile(
+          cardGroup([
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: SchoolAccount(controller: controller.school),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: MoocAccountTile(controller: controller.mooc),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          cardGroup([
+            ListTile(
               contentPadding: tilePadding,
               leading: const Icon(Icons.palette_outlined),
               title: Text(l10n.appearance),
               subtitle: Text(
-                controller.settings.themeMode.localizedLabel(l10n),
+                '${controller.settings.themeMode.localizedLabel(l10n)}  $activePalette',
               ),
-              trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final color in swatchColors)
+                    Container(
+                      width: 11,
+                      height: 11,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: scheme.outlineVariant.withValues(alpha: 0.5),
+                          width: 0.5,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right_rounded, size: 20),
+                ],
+              ),
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(
                   builder: (_) =>
@@ -149,18 +216,35 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          section(l10n.language, [
-            AppSegmentedControl<AppLanguage>(
-              options: {
-                AppLanguage.system: l10n.followSystem,
-                AppLanguage.chinese: l10n.languageChinese,
-                AppLanguage.english: l10n.languageEnglish,
-              },
-              value: controller.settings.language,
-              onChanged: controller.settings.setLanguage,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.translate_rounded, size: 20),
+                      const SizedBox(width: 14),
+                      Text(
+                        l10n.language,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  AppSegmentedControl<AppLanguage>(
+                    options: {
+                      AppLanguage.system: l10n.followSystem,
+                      AppLanguage.chinese: l10n.languageChinese,
+                      AppLanguage.english: l10n.languageEnglish,
+                    },
+                    value: controller.settings.language,
+                    onChanged: controller.settings.setLanguage,
+                  ),
+                ],
+              ),
             ),
-          ], dividers: false),
+          ]),
           if (controller.timetable.schedule != null)
             section(l10n.settingsLocalSchedule, [
               LayoutBuilder(
@@ -205,24 +289,16 @@ class SettingsScreen extends StatelessWidget {
                     ? null
                     : () => manageTermWeeks(context, controller.timetable),
               ),
-              ListTile(
-                contentPadding: tilePadding,
-                leading: Icon(
-                  Icons.delete_outline_rounded,
-                  color: scheme.error,
-                ),
-                title: Text(
-                  l10n.settingsDeleteLocalSchedule,
-                  style: TextStyle(color: scheme.error),
-                ),
-                onTap: controller.timetable.busy
-                    ? null
-                    : () => _clearSchedule(context),
-              ),
             ]),
           section(l10n.settingsLocalAgenda, [
-            AgendaLayoutDaysSettingsTile(settings: controller.settings),
-            DeadlineCutoffSettingsTile(settings: controller.settings),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: AgendaLayoutDaysSettingsTile(settings: controller.settings),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: DeadlineCutoffSettingsTile(settings: controller.settings),
+            ),
             ValueListenableBuilder(
               valueListenable: controller.settings.agendaEventInfoBar,
               builder: (context, infoBar, _) => SwitchListTile(
@@ -235,22 +311,69 @@ class SettingsScreen extends StatelessWidget {
                 onChanged: controller.settings.setAgendaEventInfoBar,
               ),
             ),
-            ListTile(
-              contentPadding: tilePadding,
-              leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
-              title: Text(
-                l10n.settingsDeleteDeadlines,
-                style: TextStyle(color: scheme.error),
-              ),
-              subtitle: Text(l10n.settingsDeleteDeadlinesBody(deadlineCount)),
-              onTap:
-                  !controller.agenda.ready ||
-                      controller.agenda.busy ||
-                      deadlineCount == 0
-                  ? null
-                  : () => showClearDeadlines(context, controller.agenda),
-            ),
           ]),
+          Padding(
+            padding: const EdgeInsets.only(top: 22),
+            child: Material(
+              color: dark
+                  ? scheme.errorContainer.withValues(alpha: 0.28)
+                  : scheme.surfaceContainerLowest,
+              elevation: dark ? 0 : 0.4,
+              shadowColor: Colors.black.withValues(alpha: 0.06),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: scheme.error.withValues(alpha: 0.35)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (controller.timetable.schedule != null) ...[
+                    ListTile(
+                      contentPadding: tilePadding,
+                      leading: Icon(
+                        Icons.delete_outline_rounded,
+                        color: scheme.error,
+                      ),
+                      title: Text(
+                        l10n.settingsDeleteLocalSchedule,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                      onTap: controller.timetable.busy
+                          ? null
+                          : () => _clearSchedule(context),
+                    ),
+                    Divider(
+                      height: 1,
+                      indent: 14,
+                      endIndent: 14,
+                      color: scheme.error.withValues(alpha: 0.18),
+                    ),
+                  ],
+                  ListTile(
+                    contentPadding: tilePadding,
+                    leading: Icon(
+                      Icons.delete_outline_rounded,
+                      color: scheme.error,
+                    ),
+                    title: Text(
+                      l10n.settingsDeleteDeadlines,
+                      style: TextStyle(color: scheme.error),
+                    ),
+                    subtitle: Text(
+                      l10n.settingsDeleteDeadlinesBody(deadlineCount),
+                    ),
+                    onTap:
+                        !controller.agenda.ready ||
+                            controller.agenda.busy ||
+                            deadlineCount == 0
+                        ? null
+                        : () => showClearDeadlines(context, controller.agenda),
+                  ),
+                ],
+              ),
+            ),
+          ),
           section(l10n.settingsApplication, [
             ListTile(
               contentPadding: tilePadding,

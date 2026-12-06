@@ -95,7 +95,7 @@ class CalendarBlockTile extends StatelessWidget {
           color: background,
           shape: RoundedRectangleBorder(
             borderRadius: AppCorners.compact,
-            side: BorderSide(color: outline, width: 1),
+            side: BorderSide(color: outline.withValues(alpha: 0.42), width: 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -110,7 +110,8 @@ class CalendarBlockTile extends StatelessWidget {
                   ),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final media = MediaQuery.of(context);
+                final scale = media.textScaler.scale(1);
                 if (constraints.maxHeight < 40 * scale ||
                     constraints.maxWidth < 20) {
                   if (constraints.maxHeight < 15 * scale ||
@@ -118,7 +119,7 @@ class CalendarBlockTile extends StatelessWidget {
                     return const SizedBox.expand();
                   }
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: Center(
                       child: Text(
                         items
@@ -129,8 +130,8 @@ class CalendarBlockTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12,
-                          height: 1.25,
+                          fontSize: 10.5,
+                          height: 1.2,
                           color: foreground,
                           fontWeight: FontWeight.w600,
                         ),
@@ -138,30 +139,128 @@ class CalendarBlockTile extends StatelessWidget {
                     ),
                   );
                 }
+
                 final narrow = constraints.maxWidth < 100;
-                final horizontalPadding = narrow ? 4.0 : 10.0;
-                final verticalPadding = narrow ? 4.5 : 7.0;
-                final fontSize = narrow ? 12.0 : 13.5;
-                final lineHeight = fontSize * (narrow ? 1.24 : 1.32) * scale;
+                final horizontalPadding = narrow ? 2.5 : 10.0;
+                final verticalPadding = narrow ? 4.0 : 7.0;
+                final spacing = narrow ? 2.5 : 4.0;
+                final contentWidth =
+                    constraints.maxWidth - horizontalPadding * 2;
+                final contentHeight =
+                    constraints.maxHeight - verticalPadding * 2;
+                if (contentWidth <= 0 || contentHeight <= 0) {
+                  return const SizedBox.shrink();
+                }
+
+                final fontSize = narrow ? 10.5 : 13.5;
+                final locationFontSize = narrow ? 9.5 : 12.0;
                 final showBadge =
                     constraints.maxHeight >= 48 * scale &&
                     (exam || items.length > 1);
-                final showLocation =
-                    constraints.maxHeight >= 90 * scale &&
-                    items.length == 1 &&
-                    items.single.location.isNotEmpty;
+                final locationText = items.length == 1
+                    ? items.single.location.trim()
+                    : '';
+                final footerTime =
+                    !narrow &&
+                        constraints.maxHeight >= 80 * scale &&
+                        items.length == 1 &&
+                        items.single.entry != null
+                    ? localizedAgendaTime(l10n, items.single.entry!)
+                    : '';
                 final badgeHeight = showBadge ? (15.0 * scale + 4.0) : 0.0;
-                final locationHeight = showLocation
-                    ? (28.0 * scale + 4.0)
+                final footerHeight = footerTime.isNotEmpty
+                    ? (15.0 * scale + 6.0)
                     : 0.0;
-                final availableForTitle =
-                    constraints.maxHeight -
-                    verticalPadding * 2 -
-                    badgeHeight -
-                    locationHeight;
-                final titleMaxLines = (availableForTitle / lineHeight)
-                    .floor()
-                    .clamp(1, 20);
+                final bodyAvailable =
+                    contentHeight - badgeHeight - footerHeight;
+
+                final titleText = items
+                    .map((item) => localizedCalendarItemTitle(l10n, item))
+                    .join('\n');
+                final titleStyle = TextStyle(
+                  fontSize: fontSize,
+                  height: narrow ? 1.24 : 1.32,
+                  letterSpacing: narrow ? -0.15 : -0.1,
+                  fontWeight: FontWeight.w600,
+                  color: foreground,
+                );
+                final locationStyle = TextStyle(
+                  fontSize: locationFontSize,
+                  height: narrow ? 1.2 : 1.26,
+                  color: foreground.withValues(alpha: 0.78),
+                );
+
+                final defaults = DefaultTextStyle.of(context);
+                TextPainter measure(String text, TextStyle style) =>
+                    TextPainter(
+                      text: TextSpan(
+                        text: text,
+                        style: defaults.style
+                            .merge(style)
+                            .copyWith(
+                              fontWeight: media.boldText
+                                  ? FontWeight.bold
+                                  : null,
+                              height: media.lineHeightScaleFactorOverride,
+                              letterSpacing: media.letterSpacingOverride,
+                              wordSpacing: media.wordSpacingOverride,
+                            ),
+                      ),
+                      textDirection: Directionality.of(context),
+                      textScaler: media.textScaler,
+                      locale: Localizations.maybeLocaleOf(context),
+                      textHeightBehavior:
+                          defaults.textHeightBehavior ??
+                          DefaultTextHeightBehavior.maybeOf(context),
+                      textWidthBasis: defaults.textWidthBasis,
+                    )..layout(maxWidth: contentWidth);
+
+                final titlePainter = measure(titleText, titleStyle);
+                final locationPainter = locationText.isEmpty
+                    ? null
+                    : measure(locationText, locationStyle);
+
+                var titleLines = titlePainter.computeLineMetrics().length;
+                var locationLines = locationPainter == null
+                    ? 0
+                    : locationPainter.computeLineMetrics().length;
+
+                if (bodyAvailable <= 0) {
+                  titleLines = 0;
+                  locationLines = 0;
+                } else if (titlePainter.height +
+                        (locationLines > 0
+                            ? locationPainter!.height + spacing
+                            : 0) >
+                    bodyAvailable) {
+                  if (locationPainter != null) {
+                    final leftoverAfterTitle =
+                        bodyAvailable - titlePainter.height - spacing;
+                    if (leftoverAfterTitle > 0) {
+                      locationLines = _fittingLines(
+                        locationPainter,
+                        contentWidth,
+                        leftoverAfterTitle,
+                      );
+                    } else {
+                      locationLines = 0;
+                      titleLines = _fittingLines(
+                        titlePainter,
+                        contentWidth,
+                        bodyAvailable,
+                      );
+                    }
+                  } else {
+                    titleLines = _fittingLines(
+                      titlePainter,
+                      contentWidth,
+                      bodyAvailable,
+                    );
+                  }
+                }
+                titlePainter.dispose();
+                locationPainter?.dispose();
+
                 return Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: horizontalPadding,
@@ -179,7 +278,7 @@ class CalendarBlockTile extends StatelessWidget {
                           child: Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: narrow ? 4 : 5,
-                              vertical: 1,
+                              vertical: 1.5,
                             ),
                             child: Text(
                               items.length == 1
@@ -198,37 +297,40 @@ class CalendarBlockTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                       ],
-                      Flexible(
-                        child: Text(
-                          items
-                              .map(
-                                (item) =>
-                                    localizedCalendarItemTitle(l10n, item),
-                              )
-                              .join(' / '),
-                          textAlign: TextAlign.start,
-                          maxLines: titleMaxLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: fontSize,
-                            height: narrow ? 1.24 : 1.32,
-                            letterSpacing: -0.1,
-                            fontWeight: FontWeight.w600,
-                            color: foreground,
+                      if (titleLines > 0)
+                        Flexible(
+                          child: Text(
+                            titleText,
+                            textAlign: TextAlign.start,
+                            softWrap: true,
+                            maxLines: titleLines,
+                            overflow: TextOverflow.ellipsis,
+                            style: titleStyle,
                           ),
                         ),
-                      ),
-                      if (showLocation) ...[
-                        const SizedBox(height: 4),
+                      if (titleLines > 0 && locationLines > 0)
+                        SizedBox(height: spacing),
+                      if (locationLines > 0)
                         Text(
-                          items.single.location,
+                          locationText,
                           textAlign: TextAlign.start,
-                          maxLines: 2,
+                          softWrap: true,
+                          maxLines: locationLines,
+                          overflow: TextOverflow.ellipsis,
+                          style: locationStyle,
+                        ),
+                      if (footerTime.isNotEmpty) ...[
+                        const Spacer(),
+                        Text(
+                          footerTime,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: fontSize - 1.5,
-                            height: 1.2,
-                            color: foreground.withValues(alpha: 0.8),
+                            fontSize: 11,
+                            height: 1.15,
+                            fontWeight: FontWeight.w500,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: foreground.withValues(alpha: 0.68),
                           ),
                         ),
                       ],
@@ -242,4 +344,28 @@ class CalendarBlockTile extends StatelessWidget {
       ),
     );
   }
+}
+
+int _fittingLines(TextPainter painter, double width, double height) {
+  painter.maxLines = null;
+  painter.ellipsis = null;
+  painter.layout(maxWidth: width);
+  var upper = painter.computeLineMetrics().length;
+  if (painter.height <= height) return upper;
+
+  var lower = 0;
+  painter.ellipsis = '…';
+  while (lower < upper) {
+    final middle = (lower + upper + 1) ~/ 2;
+    painter.maxLines = middle;
+    painter.layout(maxWidth: width);
+    if (painter.height <= height) {
+      lower = middle;
+    } else {
+      upper = middle - 1;
+    }
+  }
+  painter.maxLines = lower > 0 ? lower : 1;
+  painter.layout(maxWidth: width);
+  return lower;
 }

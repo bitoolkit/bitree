@@ -1,15 +1,106 @@
 part of 'calendar_screen.dart';
 
+class _StatusTabPill extends StatelessWidget {
+  const _StatusTabPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    return Material(
+      color: selected
+          ? (dark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLowest)
+          : Colors.transparent,
+      elevation: selected && !dark ? 0.5 : 0,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(8),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterChipPill extends StatelessWidget {
+  const _FilterChipPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    return Material(
+      color: selected
+          ? scheme.primaryContainer
+          : (dark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(999),
+        side: BorderSide(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.35)
+              : scheme.outlineVariant.withValues(alpha: 0.72),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected
+                  ? scheme.onPrimaryContainer
+                  : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AgendaOverflowMenu extends StatelessWidget {
   const _AgendaOverflowMenu({
     required this.terms,
     required this.currentTerm,
     required this.selectedTerm,
     required this.onTermChanged,
-    required this.timeline,
     required this.deletedDeadlineCount,
     required this.deletedDeadlinesEnabled,
-    required this.onViewModeChanged,
+    required this.customSyncEnabled,
+    required this.onCustomSync,
     required this.onOpenDeletedDeadlines,
   });
 
@@ -17,10 +108,10 @@ class _AgendaOverflowMenu extends StatelessWidget {
   final String? currentTerm;
   final String? selectedTerm;
   final ValueChanged<String?> onTermChanged;
-  final bool timeline;
   final int deletedDeadlineCount;
   final bool deletedDeadlinesEnabled;
-  final VoidCallback onViewModeChanged;
+  final bool customSyncEnabled;
+  final VoidCallback onCustomSync;
   final VoidCallback onOpenDeletedDeadlines;
 
   @override
@@ -32,13 +123,9 @@ class _AgendaOverflowMenu extends StatelessWidget {
     return AppMenuAnchor(
       menuChildren: [
         AppMenuItemButton(
-          leadingIcon: Icon(
-            timeline ? Icons.view_list_outlined : Icons.view_timeline_outlined,
-          ),
-          onPressed: onViewModeChanged,
-          child: Text(
-            timeline ? l10n.agendaSwitchToList : l10n.agendaSwitchToTimeline,
-          ),
+          leadingIcon: const Icon(Icons.tune_rounded),
+          onPressed: customSyncEnabled ? onCustomSync : null,
+          child: Text(l10n.customSync),
         ),
         if (deletedDeadlineCount > 0)
           AppMenuItemButton(
@@ -83,6 +170,9 @@ class _AgendaStatusList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
     final visible =
         entries.where((entry) => entry.isFinished(now) == completed).toList()
           ..sort((a, b) {
@@ -104,13 +194,39 @@ class _AgendaStatusList extends StatelessWidget {
           date: day.key,
           now: now,
         ),
-        for (final entry in day.value)
-          AgendaListTile(
-            key: ValueKey(entry.id),
-            controller: controller,
-            entry: entry,
-            now: now,
+        Padding(
+          key: ValueKey(('day-card', day.key)),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Material(
+            color: dark
+                ? scheme.surfaceContainerLow
+                : scheme.surfaceContainerLowest,
+            elevation: dark ? 0 : 0.4,
+            shadowColor: Colors.black.withValues(alpha: 0.06),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: scheme.outlineVariant.withValues(
+                  alpha: dark ? 0.55 : 0.72,
+                ),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < day.value.length; i++)
+                  AgendaListTile(
+                    key: ValueKey(day.value[i].id),
+                    controller: controller,
+                    entry: day.value[i],
+                    now: now,
+                    showDivider: i < day.value.length - 1,
+                  ),
+              ],
+            ),
           ),
+        ),
       ],
     ];
 
@@ -134,13 +250,12 @@ class _AgendaStatusList extends StatelessWidget {
                     : overdueCount > 0
                     ? l10n.agendaNoUpcoming
                     : l10n.agendaNoPending,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             ),
           ),
         ...dayRows(days),
+        const SizedBox(key: ValueKey('bottom-spacer'), height: 24),
       ],
     );
   }
@@ -205,25 +320,44 @@ class _AgendaDateHeading extends StatelessWidget {
         ? localizedMonthDay(l10n, date.month, date.day)
         : localizedYearMonthDay(l10n, date.year, date.month, date.day);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 4),
-      child: Text.rich(
-        TextSpan(
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
-            TextSpan(
-              text: label,
+            Text(
+              '${date.day}',
               style: TextStyle(
-                color: days == 0 ? scheme.primary : scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+                fontSize: 20,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: days == 0 ? scheme.primary : scheme.onSurface,
               ),
             ),
-            TextSpan(
-              text: '  $dateLabel',
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: days == 0 ? scheme.primary : scheme.onSurface,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              dateLabel,
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
-        style: const TextStyle(fontSize: 13),
       ),
     );
   }

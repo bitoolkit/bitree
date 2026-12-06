@@ -57,7 +57,7 @@ String _syncResultText(
         final count => l10n.syncedDdlCount(count),
       },
       if (skippedCount > 0) l10n.syncSkippedCount(skippedCount),
-    ].join(' · '),
+    ].join('  '),
     SyncOutcome.failed => [
       if (result.count case final count? when count > 0)
         target == SyncTarget.physicsLab

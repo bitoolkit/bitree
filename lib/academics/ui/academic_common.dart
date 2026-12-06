@@ -163,7 +163,7 @@ class GradeListTile extends StatelessWidget {
           l10n.credits(creditText(grade.credits)),
           grade.category,
           if (grade.failed) l10n.failedCourse,
-        ].where((text) => text.isNotEmpty).join(' · '),
+        ].where((text) => text.isNotEmpty).join('  '),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

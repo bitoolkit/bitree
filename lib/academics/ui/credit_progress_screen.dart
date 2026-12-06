@@ -75,7 +75,7 @@ class CreditProgressScreen extends StatelessWidget {
                 [
                   plan.year,
                   plan.major,
-                ].where((text) => text.isNotEmpty).join(' · '),
+                ].where((text) => text.isNotEmpty).join('  '),
                 style: theme.textTheme.titleMedium,
               ),
             AcademicSummary(

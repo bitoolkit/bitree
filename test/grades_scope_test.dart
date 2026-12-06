@@ -88,10 +88,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('计分课程'), findsOneWidget);
-    expect(find.text('80 分及以上'), findsOneWidget);
+    expect(find.text('80 分及以上占比'), findsOneWidget);
     expect(find.text('3 门'), findsOneWidget);
-    expect(find.text('2 门'), findsOneWidget);
-    expect(find.text('66.7%'), findsOneWidget);
+    expect(find.text('66.7% (2/3)'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('grade-scope-button')));
     await tester.pumpAndSettle();
@@ -106,8 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('计分课程'), findsOneWidget);
-    expect(find.text('1 门'), findsNWidgets(2));
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('1 门'), findsOneWidget);
+    expect(find.text('100% (1/1)'), findsOneWidget);
     expect(find.text('统计范围（已筛选）'), findsOneWidget);
     expect(find.text('高等数学'), findsOneWidget);
     expect(find.text('大学物理'), findsNothing);

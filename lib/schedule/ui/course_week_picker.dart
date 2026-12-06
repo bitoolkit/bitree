@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
 import '../../ui/design.dart';
-import '../../ui/section_label.dart';
 import '../../ui/selection_controls.dart';
 
 enum _WeekPreset {
@@ -168,45 +167,82 @@ class _CourseWeekPickerState extends State<CourseWeekPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppSectionHeader(
-          l10n.courseEditorWeeks,
-          trailing: TextButton.icon(
-            onPressed: enabled ? widget.onManageRange : null,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            ),
-            icon: const Icon(Icons.tune_rounded, size: 18),
-            label: Text(l10n.weekManagement),
-          ),
-        ),
-        AppSelectionBar(
-          selectedCount: selectedCount,
-          totalCount: weeks.length,
-          summary: l10n.selectedItems(selectedCount),
-          onToggleAll: enabled
-              ? (selected) => onChanged(selected ? weeks.toSet() : {})
-              : null,
-          onClear: enabled && selectedCount > 0 ? () => onChanged({}) : null,
-        ),
-        if (hasSummerWeeks || hasRegularWeeks) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
             children: [
-              for (final preset in _WeekPreset.values)
-                if ((preset == _WeekPreset.summer && hasSummerWeeks) ||
-                    (preset == _WeekPreset.regular && hasRegularWeeks))
-                  AppSelectionButton.compact(
-                    selected: presetSelected(preset),
-                    onPressed: enabled
-                        ? () => onChanged(preset.weeksIn(weeks))
-                        : null,
-                    child: Text(preset.label(l10n)),
-                  ),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      l10n.courseEditorWeeks,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      l10n.selectedItems(selectedCount),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                onPressed: enabled ? widget.onManageRange : null,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                ),
+                icon: const Icon(Icons.tune_rounded, size: 18),
+                label: Text(l10n.weekManagement),
+              ),
             ],
           ),
-        ],
+        ),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: [
+            AppSelectionButton.compact(
+              selected: weeks.isNotEmpty && selectedCount == weeks.length,
+              onPressed: enabled
+                  ? () => onChanged(
+                      selectedCount == weeks.length ? {} : weeks.toSet(),
+                    )
+                  : null,
+              child: Text(
+                selectedCount == weeks.length
+                    ? l10n.clearSelection
+                    : l10n.selectAll,
+              ),
+            ),
+            for (final preset in _WeekPreset.values)
+              if ((preset == _WeekPreset.summer && hasSummerWeeks) ||
+                  (preset == _WeekPreset.regular && hasRegularWeeks))
+                AppSelectionButton.compact(
+                  selected: presetSelected(preset),
+                  onPressed: enabled
+                      ? () => onChanged(preset.weeksIn(weeks))
+                      : null,
+                  child: Text(preset.label(l10n)),
+                ),
+            if (selectedCount > 0 && selectedCount < weeks.length)
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: enabled ? () => onChanged({}) : null,
+                child: Text(l10n.clearSelection),
+              ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.sm),
         LayoutBuilder(
           builder: (context, constraints) {

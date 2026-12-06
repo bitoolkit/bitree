@@ -81,8 +81,27 @@ class _SchoolScreenState extends State<_SchoolScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: _buildForm(),
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Material(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerLow
+                : Theme.of(context).colorScheme.surfaceContainerLowest,
+            elevation: Theme.of(context).brightness == Brightness.dark ? 0 : 0.4,
+            shadowColor: Colors.black.withValues(alpha: 0.06),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.55 : 0.72,
+                ),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: _buildForm(),
+            ),
+          ),
         ),
       ),
     ),

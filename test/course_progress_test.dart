@@ -307,7 +307,7 @@ void main() {
         final material = tester.widget<Material>(
           find.descendant(of: todayCard, matching: find.byType(Material)).first,
         );
-        expect((material.shape! as RoundedRectangleBorder).side.width, 1.5);
+        expect((material.shape! as RoundedRectangleBorder).side.width, 1);
         time.value = at(21, 20);
         await tester.pump();
         expect(fill, findsNothing);

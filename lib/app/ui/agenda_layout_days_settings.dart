@@ -4,7 +4,23 @@ import 'package:flutter/services.dart';
 import '../../agenda/model.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/app_page.dart';
+import '../../ui/selection_controls.dart';
+import '../../ui/sheet_layout.dart';
 import '../settings_controller.dart';
+
+Future<void> showAgendaLayoutDaysSheet(
+  BuildContext context,
+  AppSettingsController settings,
+) => showAppSheet<void>(
+  context: context,
+  builder: (sheetContext) => SheetLayout(
+    header: SheetHeader(
+      title: Text(sheetContext.l10n.settingsAgendaLayoutDays),
+      actions: const [SheetCloseButton()],
+    ),
+    content: _AgendaLayoutDaysEditor(settings: settings),
+  ),
+);
 
 class AgendaLayoutDaysSettingsTile extends StatelessWidget {
   const AgendaLayoutDaysSettingsTile({super.key, required this.settings});
@@ -21,25 +37,38 @@ class AgendaLayoutDaysSettingsTile extends StatelessWidget {
       title: Text(context.l10n.settingsAgendaLayoutDays),
       subtitle: Text(context.l10n.agendaTailDaysValue(days)),
       trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-      onTap: () => Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => AgendaLayoutDaysScreen(settings: settings),
-        ),
-      ),
+      onTap: () => showAgendaLayoutDaysSheet(context, settings),
     ),
   );
 }
 
-class AgendaLayoutDaysScreen extends StatefulWidget {
+class AgendaLayoutDaysScreen extends StatelessWidget {
   const AgendaLayoutDaysScreen({super.key, required this.settings});
 
   final AppSettingsController settings;
 
   @override
-  State<AgendaLayoutDaysScreen> createState() => _AgendaLayoutDaysScreenState();
+  Widget build(BuildContext context) => AppRoutePage(
+    title: context.l10n.settingsAgendaLayoutDays,
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [_AgendaLayoutDaysEditor(settings: settings)],
+    ),
+  );
 }
 
-class _AgendaLayoutDaysScreenState extends State<AgendaLayoutDaysScreen> {
+class _AgendaLayoutDaysEditor extends StatefulWidget {
+  const _AgendaLayoutDaysEditor({required this.settings});
+
+  final AppSettingsController settings;
+
+  @override
+  State<_AgendaLayoutDaysEditor> createState() =>
+      _AgendaLayoutDaysEditorState();
+}
+
+class _AgendaLayoutDaysEditorState extends State<_AgendaLayoutDaysEditor> {
+  static const _presets = [1, 3, 5, 7, 14];
   late final _days = TextEditingController(
     text: widget.settings.agendaLayoutDays.value.toString(),
   );
@@ -72,7 +101,7 @@ class _AgendaLayoutDaysScreenState extends State<AgendaLayoutDaysScreen> {
   }
 
   @override
-  void didUpdateWidget(covariant AgendaLayoutDaysScreen oldWidget) {
+  void didUpdateWidget(covariant _AgendaLayoutDaysEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.settings != widget.settings) {
       oldWidget.settings.agendaLayoutDays.removeListener(_syncValue);
@@ -89,54 +118,67 @@ class _AgendaLayoutDaysScreenState extends State<AgendaLayoutDaysScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => AppRoutePage(
-    title: context.l10n.settingsAgendaLayoutDays,
-    child: ValueListenableBuilder(
-      valueListenable: widget.settings.agendaLayoutDays,
-      builder: (context, days, _) {
-        final l10n = context.l10n;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            Text(l10n.agendaLayoutDaysDescription),
-            const SizedBox(height: 20),
-            TextFormField(
-              key: const ValueKey('agenda-layout-days-input'),
-              controller: _days,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: l10n.settingsAgendaLayoutDays,
-                suffixText: l10n.agendaLayoutDaysUnit,
-                helperText: l10n.agendaLayoutDaysRange,
-                errorText: _invalid ? l10n.agendaLayoutDaysRange : null,
-              ),
-              onFieldSubmitted: _saveText,
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: widget.settings.agendaLayoutDays,
+    builder: (context, days, _) {
+      final l10n = context.l10n;
+      final theme = Theme.of(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.agendaLayoutDaysDescription,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 12),
-            Semantics(
-              label: l10n.settingsAgendaLayoutDays,
-              child: Slider(
-                key: const ValueKey('agenda-layout-days-slider'),
-                min: AgendaEntry.minTailDays.toDouble(),
-                max: AgendaEntry.maxTailDays.toDouble(),
-                divisions: AgendaEntry.maxTailDays - AgendaEntry.minTailDays,
-                value: days.toDouble(),
-                label: l10n.agendaTailDaysValue(days),
-                semanticFormatterCallback: (value) =>
-                    l10n.agendaTailDaysValue(value.round()),
-                onChanged: (value) =>
-                    widget.settings.setAgendaLayoutDays(value.round()),
-              ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in _presets)
+                AppSelectionButton.compact(
+                  selected: days == preset,
+                  onPressed: () => widget.settings.setAgendaLayoutDays(preset),
+                  child: Text(l10n.agendaTailDaysValue(preset)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Semantics(
+            label: l10n.settingsAgendaLayoutDays,
+            child: Slider(
+              key: const ValueKey('agenda-layout-days-slider'),
+              min: AgendaEntry.minTailDays.toDouble(),
+              max: AgendaEntry.maxTailDays.toDouble(),
+              divisions: AgendaEntry.maxTailDays - AgendaEntry.minTailDays,
+              value: days.toDouble(),
+              label: l10n.agendaTailDaysValue(days),
+              semanticFormatterCallback: (value) =>
+                  l10n.agendaTailDaysValue(value.round()),
+              onChanged: (value) =>
+                  widget.settings.setAgendaLayoutDays(value.round()),
             ),
-            Text(
-              l10n.agendaTailDaysValue(days),
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          TextFormField(
+            key: const ValueKey('agenda-layout-days-input'),
+            controller: _days,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: l10n.settingsAgendaLayoutDays,
+              suffixText: l10n.agendaLayoutDaysUnit,
+              helperText: l10n.agendaLayoutDaysRange,
+              errorText: _invalid ? l10n.agendaLayoutDaysRange : null,
             ),
-          ],
-        );
-      },
-    ),
+            onFieldSubmitted: _saveText,
+          ),
+        ],
+      );
+    },
   );
 }

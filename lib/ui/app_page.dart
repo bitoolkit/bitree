@@ -15,6 +15,7 @@ class AppPage extends StatelessWidget {
     this.leading,
     this.maxWidth = 1200,
     this.safeBottom = false,
+    this.backgroundColor,
   });
 
   final Widget title;
@@ -23,9 +24,12 @@ class AppPage extends StatelessWidget {
   final Widget? leading;
   final double maxWidth;
   final bool safeBottom;
+  final Color? backgroundColor;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
+  Widget build(BuildContext context) => Material(
+    color: backgroundColor ?? Theme.of(context).colorScheme.surface,
+    child: SafeArea(
     bottom: safeBottom,
     child: Align(
       alignment: Alignment.topCenter,
@@ -87,6 +91,7 @@ class AppPage extends StatelessWidget {
         ),
       ),
     ),
+  ),
   );
 }
 
@@ -98,6 +103,7 @@ class AppRoutePage extends StatelessWidget {
     this.actions = const [],
     this.maxWidth = 960,
     this.showProgress = false,
+    this.backgroundColor,
   });
 
   final String title;
@@ -105,15 +111,26 @@ class AppRoutePage extends StatelessWidget {
   final List<Widget> actions;
   final double maxWidth;
   final bool showProgress;
+  final Color? backgroundColor;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: AppPage(
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      leading: const BackButton(),
-      actions: actions,
-      maxWidth: maxWidth,
-      safeBottom: true,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final bg =
+        backgroundColor ??
+        (theme.brightness == Brightness.dark
+            ? scheme.surface
+            : scheme.surfaceContainerLow);
+    return Scaffold(
+      backgroundColor: bg,
+      body: AppPage(
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: const BackButton(),
+        actions: actions,
+        maxWidth: maxWidth,
+        safeBottom: true,
+        backgroundColor: bg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -123,9 +140,10 @@ class AppRoutePage extends StatelessWidget {
                 ? const LinearProgressIndicator(minHeight: appProgressHeight)
                 : null,
           ),
-          Expanded(child: child),
-        ],
+            Expanded(child: child),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

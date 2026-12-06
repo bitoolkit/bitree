@@ -514,7 +514,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String courseOngoingUntil(String time) {
-    return 'In class · ends $time';
+    return 'In class  ends $time';
   }
 
   @override
@@ -976,12 +976,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String agendaReminderOverdue(String time) {
-    return '$time · overdue';
+    return '$time  overdue';
   }
 
   @override
   String agendaReminderStarts(String time) {
-    return '$time · starts';
+    return '$time  starts';
   }
 
   @override
@@ -1065,7 +1065,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String clearDeadlinesSelection(int categories, int count) {
-    return '$categories selected · $count total';
+    return '$categories selected  $count total';
   }
 
   @override
@@ -2596,7 +2596,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load the map. Try again. Export logs from Settings for details.';
 
   @override
-  String get mapLegend => 'East ↑ · North ←';
+  String get mapLegend => 'East ↑  North ←';
 
   @override
   String get zoomOut => 'Zoom out';
@@ -2632,7 +2632,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wencuiWingFloor(String wing, int floor) {
-    return '$wing · Floor $floor';
+    return '$wing  Floor $floor';
   }
 
   @override
@@ -2642,12 +2642,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String wencuiFeatureLocation(String place, String feature) {
-    return '$place · $feature';
+    return '$place  $feature';
   }
 
   @override
   String wencuiWingFloorRange(String wing, int first, int last) {
-    return '$wing · Floors $first–$last';
+    return '$wing  Floors $first–$last';
   }
 
   @override
@@ -2798,8 +2798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAgendaLaneCompactionDescription =>
-      'Collapse empty lanes below the lowest visible card while panning; '
-      'when off, every lane keeps a fixed height.';
+      'Collapse empty lanes below the lowest visible card while panning; when off, every lane keeps a fixed height.';
 
   @override
   String releaseVersion(String channel, String version) {

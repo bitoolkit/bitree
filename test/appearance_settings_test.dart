@@ -141,7 +141,7 @@ void main() {
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.byType(AppearanceScreen), findsNothing);
       expect(find.text('深色模式调色板'), findsNothing);
-      expect(find.widgetWithText(ListTile, '深色'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, '深色  Catppuccin Mocha'), findsOneWidget);
       await tester.tap(find.text('外观'));
       await tester.pumpAndSettle();
       expect(find.text('Catppuccin Mocha'), findsOneWidget);

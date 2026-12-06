@@ -29,10 +29,63 @@ class _BlockingScheduleStore extends MemoryScheduleStore {
 void main() {
   final now = DateTime.utc(2026, 10, 28, 12);
 
-  for (final home in [true, false]) {
+  for (final size in [const Size(320, 844), const Size(1200, 900)]) {
+    testWidgets(
+      'Agenda add button opens the agenda/DDL editor directly at $size',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        final controller = TestAppController();
+        await controller.initialize();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: bitreeTheme(Brightness.light),
+            home: Scaffold(
+              body: CalendarScreen(
+                controller: controller,
+                now: now,
+                active: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('添加'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<EditorSheet>(find.byType(EditorSheet)).title,
+          '添加日程',
+        );
+        final kinds = tester.widget<SegmentedButton<AgendaKind>>(
+          find.byType(SegmentedButton<AgendaKind>),
+        );
+        expect(kinds.segments.map((segment) => segment.value), [
+          AgendaKind.event,
+          AgendaKind.deadline,
+        ]);
+        await tester.tap(find.text('DDL'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<EditorSheet>(find.byType(EditorSheet)).title,
+          '添加DDL',
+        );
+        expect(find.text('截止'), findsOneWidget);
+        expect(find.text('结束'), findsNothing);
+        await tester.tap(find.byTooltip('关闭'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  for (final home in [true]) {
     for (final size in [const Size(320, 844), const Size(1200, 900)]) {
       testWidgets(
-        '${home ? 'Home' : 'Agenda'} offers the same ordered add actions at $size',
+        'Home offers ordered add actions at $size',
         (tester) async {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = size;

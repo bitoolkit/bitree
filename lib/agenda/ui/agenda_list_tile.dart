@@ -20,12 +20,14 @@ class AgendaListTile extends StatelessWidget {
     required this.entry,
     required this.now,
     this.onTap,
+    this.showDivider = true,
   });
 
   final AgendaController controller;
   final AgendaEntry entry;
   final DateTime now;
   final VoidCallback? onTap;
+  final bool showDivider;
 
   Future<bool> _complete(BuildContext context, {bool haptic = false}) async {
     final saved = await toggleAgendaDone(controller, entry, haptic: haptic);
@@ -67,15 +69,9 @@ class AgendaListTile extends StatelessWidget {
         : scheme.onSurface;
     final caption = localizedAgendaTimeCaption(l10n, entry, now);
 
+    final overdue = entry.overdue(now);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        border: Border(
-          bottom: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.55),
-          ),
-        ),
-      ),
+      decoration: const BoxDecoration(color: Colors.transparent),
       child: SwipeActionTile(
         enabled: !controller.busy,
         leftAction: TileSwipeAction(
@@ -106,15 +102,37 @@ class AgendaListTile extends StatelessWidget {
           child: InkWell(
             hoverColor: Colors.transparent,
             onTap: onTap ?? () => showAgendaEntry(context, controller, entry),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
                 crossAxisAlignment: hasDetails
                     ? CrossAxisAlignment.start
                     : CrossAxisAlignment.center,
                 children: [
+                  if (entryColors != null) ...[
+                    Tooltip(
+                      message: l10n.agendaColor,
+                      child: Container(
+                        key: ValueKey(('agenda-color', entry.id)),
+                        width: 3.5,
+                        height: 22,
+                        margin: EdgeInsets.only(top: hasDetails ? 10 : 0),
+                        decoration: BoxDecoration(
+                          color: entryColors.accent,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   SizedBox.square(
-                    dimension: 44,
+                    dimension: 42,
                     child: entry.isDeadline
                         ? Tooltip(
                             message: entry.done
@@ -135,22 +153,6 @@ class AgendaListTile extends StatelessWidget {
                           ),
                   ),
                   const SizedBox(width: 4),
-                  if (entryColors != null) ...[
-                    Tooltip(
-                      message: l10n.agendaColor,
-                      child: Container(
-                        key: ValueKey(('agenda-color', entry.id)),
-                        width: 9,
-                        height: 9,
-                        margin: const EdgeInsets.only(top: 8),
-                        decoration: BoxDecoration(
-                          color: entryColors.accent,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,26 +203,62 @@ class AgendaListTile extends StatelessWidget {
                         ),
                         if (caption.isNotEmpty) ...[
                           const SizedBox(height: 5),
-                          Text(
-                            caption,
-                            maxLines: 2,
-                            textAlign: TextAlign.right,
-                            style: TextStyle(
-                              fontSize: 11,
-                              height: 1.4,
-                              color: entry.overdue(now)
-                                  ? scheme.error
-                                  : dueToday
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
+                          if (overdue || dueToday)
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: overdue
+                                    ? scheme.errorContainer
+                                    : scheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  caption,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w600,
+                                    color: overdue
+                                        ? scheme.onErrorContainer
+                                        : scheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            Text(
+                              caption,
+                              maxLines: 2,
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                fontSize: 11,
+                                height: 1.4,
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
                         ],
                       ],
                     ),
                   ),
                 ],
               ),
+                ),
+                if (showDivider)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 24,
+                    endIndent: 16,
+                    color: scheme.outlineVariant.withValues(alpha: 0.48),
+                  ),
+              ],
             ),
           ),
         ),

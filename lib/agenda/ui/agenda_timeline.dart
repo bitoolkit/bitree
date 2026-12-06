@@ -223,7 +223,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
       color: theme.colorScheme.onSurfaceVariant,
     );
     _gridText?.dispose();
-    _gridText = _TimelineText(headerStyle, textScaler);
+    _gridText = _TimelineText(headerStyle, theme.colorScheme.primary, textScaler);
 
     double textHeight(double fontSize, double height) {
       final measure = TextPainter(
@@ -465,92 +465,107 @@ class _AgendaTimelineState extends State<AgendaTimeline>
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   border: Border(
-                    top: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant
-                          .withValues(alpha: 0.65),
-                    ),
                     bottom: BorderSide(
                       color: Theme.of(context).colorScheme.outlineVariant
-                          .withValues(alpha: 0.65),
+                          .withValues(alpha: 0.45),
                     ),
                   ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 3,
+                    vertical: 2,
                   ),
-                  child: Row(
-                    children: [
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .primaryContainer
-                              .withValues(alpha: 0.6),
-                          foregroundColor: Theme.of(context)
-                              .colorScheme
-                              .onPrimaryContainer,
-                          minimumSize: const Size(0, 36),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                        ),
-                        onPressed: () {
-                          _stopMotion();
-                          _visibleCenter.value = calendarDate(widget.now)
-                              .add(const Duration(hours: 12));
-                        },
-                        icon: const Icon(Icons.today_outlined, size: 17),
-                        label: Text(l10n.today),
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 2.5,
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 6.5,
                       ),
-                      if (width >= 600)
-                        const Spacer()
-                      else
-                        const SizedBox(width: 8),
-                      if (width >= 600)
-                        SizedBox(
-                          width: 190,
-                          child: Tooltip(
-                            message: l10n.agendaTimelineZoom,
-                            child: Slider(
-                              value: _zoom,
-                              min: 1,
-                              max: 24,
-                              semanticFormatterCallback: (_) => scaleLabel,
-                              onChanged: (value) =>
-                                  _zoomAt(value, width / 2, width, baseline),
+                      overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 14,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer
+                                .withValues(alpha: 0.55),
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 5,
                             ),
                           ),
-                        )
-                      else
-                        Expanded(
-                          child: Tooltip(
-                            message: l10n.agendaTimelineZoom,
-                            child: Slider(
-                              value: _zoom,
-                              min: 1,
-                              max: 24,
-                              semanticFormatterCallback: (_) => scaleLabel,
-                              onChanged: (value) =>
-                                  _zoomAt(value, width / 2, width, baseline),
-                            ),
-                          ),
+                          onPressed: () {
+                            _stopMotion();
+                            _visibleCenter.value = calendarDate(widget.now)
+                                .add(const Duration(hours: 12));
+                          },
+                          icon: const Icon(Icons.today_outlined, size: 16),
+                          label: Text(l10n.today),
                         ),
-                      if (width >= 600) ...[
-                        const SizedBox(width: 6),
-                        Text(
-                          scaleLabel,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                        if (width >= 600)
+                          const Spacer()
+                        else
+                          const SizedBox(width: 8),
+                        if (width >= 600)
+                          SizedBox(
+                            width: 180,
+                            child: Tooltip(
+                              message: l10n.agendaTimelineZoom,
+                              child: Slider(
+                                value: _zoom,
+                                min: 1,
+                                max: 24,
+                                semanticFormatterCallback: (_) => scaleLabel,
+                                onChanged: (value) =>
+                                    _zoomAt(value, width / 2, width, baseline),
                               ),
+                            ),
+                          )
+                        else
+                          Expanded(
+                            child: Tooltip(
+                              message: l10n.agendaTimelineZoom,
+                              child: Slider(
+                                value: _zoom,
+                                min: 1,
+                                max: 24,
+                                semanticFormatterCallback: (_) => scaleLabel,
+                                onChanged: (value) =>
+                                    _zoomAt(value, width / 2, width, baseline),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(width: 4),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: width >= 600 ? 120 : 82,
+                          ),
+                          child: Text(
+                            scaleLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -818,6 +833,7 @@ class _AgendaTimelineState extends State<AgendaTimeline>
         center: _center,
         now: widget.now,
         pixelsPerHour: pixelsPerHour,
+        headerHeight: _headerHeight,
         color: theme.colorScheme.error,
       ),
       child: Column(

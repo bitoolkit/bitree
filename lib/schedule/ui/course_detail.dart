@@ -187,8 +187,8 @@ class _CourseDetails extends StatelessWidget {
             Icons.schedule_outlined,
             localizedCourseTime(l10n, course),
             secondary:
-                '${course.weekday == null ? '' : '${localizedWeekday(l10n, course.weekday!)} · '}'
-                '${localizedCourseSection(l10n, course)} · '
+                '${course.weekday == null ? '' : '${localizedWeekday(l10n, course.weekday!)}  '}'
+                '${localizedCourseSection(l10n, course)}  '
                 '${localizedWeeks(l10n, course.weeks)}',
           ),
           if (onMap case final openMap?)
@@ -324,7 +324,7 @@ class _NextCourse extends StatelessWidget {
                           Text(next.name, style: theme.textTheme.titleMedium),
                           const SizedBox(height: 4),
                           Text(
-                            '${localizedCourseTime(l10n, next)}${next.room.isEmpty ? '' : ' · ${next.room}'}',
+                            '${localizedCourseTime(l10n, next)}${next.room.isEmpty ? '' : '  ${next.room}'}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

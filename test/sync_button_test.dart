@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/test_app.dart';
 
 void main() {
-  testWidgets('The shared menu only offers remote sync actions', (
+  testWidgets('Long-pressing SyncButton opens custom sync directly', (
     tester,
   ) async {
     final app = TestAppController();
@@ -22,17 +22,9 @@ void main() {
         home: Scaffold(body: SyncButton(controller: app)),
       ),
     );
-    await tester.tap(find.byTooltip('同步'));
+    await tester.longPress(find.byTooltip('同步'));
     await tester.pumpAndSettle();
-    final labels = find.descendant(
-      of: find.byType(MenuItemButton),
-      matching: find.byType(Text),
-    );
-    expect(tester.widgetList<Text>(labels).map((text) => text.data), [
-      '同步全部',
-      '自定义同步',
-    ]);
-    expect(find.byType(Divider), findsNothing);
+    expect(find.text('自定义同步'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -47,9 +39,7 @@ void main() {
         home: Scaffold(body: SyncButton(controller: app)),
       ),
     );
-    await tester.tap(find.byTooltip('同步'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('自定义同步'));
+    await tester.longPress(find.byTooltip('同步'));
     await tester.pumpAndSettle();
 
     expect(find.text('成绩'), findsNothing);

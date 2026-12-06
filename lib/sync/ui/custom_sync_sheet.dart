@@ -61,32 +61,65 @@ class _CustomSyncSheetState extends State<_CustomSyncSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppSectionHeader(l10n.syncSchoolData),
-          _SyncTargetChoices(
-            targets: _availableTargets.where(
-              (target) => target.category == SyncCategory.schoolData,
+          Material(
+            color: scheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppCorners.control,
+              side: BorderSide(
+                color: scheme.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
-            selected: _selected,
-            onChanged: _setSelected,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: _SyncTargetChoices(
+                targets: _availableTargets.where(
+                  (target) => target.category == SyncCategory.schoolData,
+                ),
+                selected: _selected,
+                onChanged: _setSelected,
+              ),
+            ),
           ),
-          if (_usesTerm && _terms.isNotEmpty) ...[
+          if (_terms.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            SemesterDropdown(
-              label: l10n.syncTerm,
-              value: _term,
-              terms: _terms,
-              onChanged: (term) => setState(() => _term = term),
+            AnimatedOpacity(
+              duration: const Duration(milliseconds: 140),
+              opacity: _usesTerm ? 1.0 : 0.45,
+              child: IgnorePointer(
+                ignoring: !_usesTerm,
+                child: SemesterDropdown(
+                  label: l10n.syncTerm,
+                  value: _term,
+                  terms: _terms,
+                  onChanged: (term) => setState(() => _term = term),
+                ),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.md),
           AppSectionHeader(l10n.syncDeadlineData),
-          _SyncTargetChoices(
-            targets: _availableTargets.where(
-              (target) => target.category == SyncCategory.deadlineData,
+          Material(
+            color: scheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppCorners.control,
+              side: BorderSide(
+                color: scheme.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
-            selected: _selected,
-            subtitleFor: (target) =>
-                target == SyncTarget.mooc ? moocSubtitle : null,
-            onChanged: _setSelected,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: _SyncTargetChoices(
+                targets: _availableTargets.where(
+                  (target) => target.category == SyncCategory.deadlineData,
+                ),
+                selected: _selected,
+                subtitleFor: (target) =>
+                    target == SyncTarget.mooc ? moocSubtitle : null,
+                onChanged: _setSelected,
+              ),
+            ),
           ),
         ],
       ),

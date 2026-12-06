@@ -222,7 +222,7 @@ class _CalendarItemRow extends StatelessWidget {
     final metadata = [
       entry?.kind.localizedLabel(l10n) ?? l10n.course,
       if (entry?.source case final source?) source.localizedLabel(l10n),
-    ].join(' · ');
+    ].join('  ');
 
     Widget time({required bool inline}) => Column(
       mainAxisSize: MainAxisSize.min,

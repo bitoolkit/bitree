@@ -228,7 +228,7 @@ class _GradeSimulationScreenState extends State<GradeSimulationScreen> {
                     [
                       l10n.credits(creditText(course.credits)),
                       if (course.replaces != null) l10n.retake,
-                    ].join(' · '),
+                    ].join('  '),
                   ),
                   onTap: () => _edit(course),
                   trailing: Row(

@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../app/controller.dart';
-import '../../app/ui/add_menu.dart';
 import '../../core/time.dart';
 import '../../l10n/formats.dart';
 import '../../l10n/l10n.dart';
 import '../../schedule/model.dart';
+import '../../sync/ui/sync.dart';
 import '../../sync/ui/sync_button.dart';
 import '../../ui/app_menu_anchor.dart';
 import '../../ui/app_menu_trigger.dart';
 import '../../ui/app_page.dart';
+import '../../ui/design.dart';
 import '../../ui/pull_to_reveal_list.dart';
-import '../../ui/selection_controls.dart';
 import '../../ui/semester_dropdown.dart';
 import '../controller.dart';
 import '../model.dart';
 import '../period.dart';
 import '../view_mode.dart';
+import 'agenda_editor.dart';
 import 'agenda_list_tile.dart';
 import 'agenda_timeline.dart';
 import 'deleted_deadlines.dart';
@@ -70,6 +71,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Widget _build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
     final controller = widget.controller;
     final now = widget.now;
     final schedules = controller.timetable.schedules.toList();
@@ -96,6 +100,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       schedules,
     ).where((entry) => _kind == null || entry.kind == _kind).toList();
     final doneCount = entries.where((entry) => entry.isFinished(now)).length;
+    final pendingCount = entries.length - doneCount;
     final deletedDeadlineCount = controller.agenda.deletedDeadlines.length;
     final timeline =
         controller.settings.agendaViewMode.value == AgendaViewMode.timeline;
@@ -114,29 +119,138 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ],
     );
 
-    Widget listHeader() => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: AppSegmentedControl<int>(
-            options: {
-              0: l10n.agendaPendingTab(entries.length - doneCount),
-              1: l10n.agendaCompletedTab(doneCount),
-            },
-            value: _status,
-            onChanged: _setStatus,
+    Widget listHeader() => LayoutBuilder(
+      builder: (context, constraints) {
+        final showKindPills = constraints.maxWidth >= 560;
+        final statusToggle = DecoratedBox(
+          decoration: BoxDecoration(
+            color: dark ? scheme.surfaceContainerLow : scheme.surfaceContainer,
+            borderRadius: AppCorners.control,
           ),
-        ),
-        loadStatus(),
-      ],
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _StatusTabPill(
+                  label: l10n.agendaPendingTab(pendingCount),
+                  selected: _status == 0,
+                  onTap: () => _setStatus(0),
+                ),
+                const SizedBox(width: 2),
+                _StatusTabPill(
+                  label: l10n.agendaCompletedTab(doneCount),
+                  selected: _status == 1,
+                  onTap: () => _setStatus(1),
+                ),
+              ],
+            ),
+          ),
+        );
+        final kindPills = Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final kind in [
+              null,
+              AgendaKind.deadline,
+              AgendaKind.event,
+              AgendaKind.exam,
+            ])
+              _FilterChipPill(
+                label: kind?.localizedLabel(l10n) ?? l10n.all,
+                selected: _kind == kind,
+                onTap: () => setState(() => _kind = kind),
+              ),
+          ],
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: showKindPills
+                  ? Row(
+                      children: [
+                        statusToggle,
+                        const Spacer(),
+                        kindPills,
+                      ],
+                    )
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: statusToggle,
+                      ),
+                    ),
+            ),
+            loadStatus(),
+          ],
+        );
+      },
     );
 
+    final showingNonDefaultTerm =
+        currentTerm != null && selectedTerm != currentTerm;
+
+    Widget termBanner() {
+      if (!showingNonDefaultTerm) return const SizedBox.shrink();
+      final label = selectedTerm == null
+          ? l10n.allSemesters
+          : localizedTerm(l10n, selectedTerm);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: Row(
+          children: [
+            Icon(
+              Icons.filter_alt_outlined,
+              size: 16,
+              color: scheme.primary,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => _setTerm(currentTerm),
+              child: Text(localizedTerm(l10n, currentTerm)),
+            ),
+          ],
+        ),
+      );
+    }
+
     return AppPage(
+      maxWidth: double.infinity,
+      backgroundColor: timeline
+          ? scheme.surface
+          : (dark ? scheme.surface : scheme.surfaceContainerLow),
       title: Row(
         children: [
-          Text(l10n.agendaTitle),
-          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              l10n.agendaTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 6),
           Flexible(
             child: _AgendaKindFilter(
               value: _kind,
@@ -146,53 +260,80 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ],
       ),
       actions: [
-        AddButton(timetable: controller.timetable, agenda: controller.agenda),
+        IconButton(
+          tooltip: timeline
+              ? l10n.agendaSwitchToList
+              : l10n.agendaSwitchToTimeline,
+          onPressed: () => controller.settings.setAgendaViewMode(
+            timeline ? AgendaViewMode.list : AgendaViewMode.timeline,
+          ),
+          icon: Icon(
+            timeline ? Icons.view_list_rounded : Icons.view_timeline_outlined,
+          ),
+        ),
+        IconButton(
+          tooltip: l10n.add,
+          onPressed: controller.agenda.ready && !controller.agenda.busy
+              ? () => editAgenda(
+                  context,
+                  controller.agenda,
+                  kind: _kind == AgendaKind.deadline
+                      ? AgendaKind.deadline
+                      : AgendaKind.event,
+                  term: controller.timetable.schedule?.term,
+                )
+              : null,
+          icon: const Icon(Icons.add_rounded),
+        ),
         SyncButton(controller: controller),
         _AgendaOverflowMenu(
           terms: orderedTerms,
           currentTerm: currentTerm,
           selectedTerm: selectedTerm,
           onTermChanged: _setTerm,
-          timeline: timeline,
           deletedDeadlineCount: deletedDeadlineCount,
           deletedDeadlinesEnabled:
               !controller.agenda.busy && controller.agenda.ready,
-          onViewModeChanged: () => controller.settings.setAgendaViewMode(
-            timeline ? AgendaViewMode.list : AgendaViewMode.timeline,
-          ),
+          customSyncEnabled: controller.agenda.ready && !controller.sync.busy,
+          onCustomSync: () => customizeSync(context, controller),
           onOpenDeletedDeadlines: () =>
               showDeletedDeadlines(context, controller.agenda),
         ),
       ],
-      // Keep browsing positions while changing presentation. Horizontal
-      // gestures belong to rows or timeline navigation.
       child: IndexedStack(
         index: timeline ? 1 : 0,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              listHeader(),
-              Expanded(
-                child: IndexedStack(
-                  index: _status,
-                  children: [
-                    for (var index = 0; index < 2; index++)
-                      _AgendaStatusList(
-                        key: ValueKey((_kind, selectedTerm, index)),
-                        controller: controller.agenda,
-                        entries: entries,
-                        completed: index == 1,
-                        now: now,
-                      ),
-                  ],
-                ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 820),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  termBanner(),
+                  listHeader(),
+                  Expanded(
+                    child: IndexedStack(
+                      index: _status,
+                      children: [
+                        for (var index = 0; index < 2; index++)
+                          _AgendaStatusList(
+                            key: ValueKey((_kind, selectedTerm, index)),
+                            controller: controller.agenda,
+                            entries: entries,
+                            completed: index == 1,
+                            now: now,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              termBanner(),
               loadStatus(),
               Expanded(
                 child: AgendaTimeline(

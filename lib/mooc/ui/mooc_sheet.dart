@@ -42,7 +42,7 @@ class MoocAccountTile extends StatelessWidget {
           controller.account?.name,
           if (controller.needsLogin)
             controller.status.localizedLabel(context.l10n),
-        ].whereType<String>().join(' · '),
+        ].whereType<String>().join('  '),
       ),
       trailing: const SizedBox.square(
         dimension: 48,

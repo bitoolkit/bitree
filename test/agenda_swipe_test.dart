@@ -265,12 +265,8 @@ void main() {
         expect(app.agenda.entries.single.done, isFalse);
         expect(app.agenda.deletedDeadlines, isEmpty);
         expect(find.text('删除'), findsOneWidget);
-        expect(
-          tester
-              .widget<SegmentedButton<int>>(find.byType(SegmentedButton<int>))
-              .selected,
-          {0},
-        );
+        expect(find.text('未完成 1'), findsOneWidget);
+        expect(title, findsOneWidget);
         await tester.tap(find.text('删除'));
         await tester.pumpAndSettle();
         expect(app.agenda.entries, isEmpty);

@@ -159,7 +159,7 @@ String _agendaTitle(AppLocalizations l10n, SkippedAgendaUpdate update) {
   final title = localizedAgendaTitle(l10n, update.saved);
   final course = update.saved.course.trim();
   if (course.isEmpty || course == title) return title;
-  return '$title · $course';
+  return '$title  $course';
 }
 
 List<String> _skippedItemDiffs(AppLocalizations l10n, SyncSkippedUpdate item) =>

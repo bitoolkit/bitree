@@ -253,8 +253,8 @@ class _TimetableState extends State<Timetable> with WidgetsBindingObserver {
     final todayColumn = currentWeek ? today.weekday - 1 : null;
     final theme = Theme.of(context);
     final todayBackground = theme.brightness == Brightness.dark
-        ? theme.colorScheme.primary.withValues(alpha: 0.11)
-        : theme.colorScheme.primary.withValues(alpha: 0.075);
+        ? theme.colorScheme.primary.withValues(alpha: 0.07)
+        : theme.colorScheme.primary.withValues(alpha: 0.04);
     final scale = MediaQuery.textScalerOf(context).scale(1);
 
     final days = [
@@ -285,7 +285,7 @@ class _TimetableState extends State<Timetable> with WidgetsBindingObserver {
 
     return LayoutBuilder(
       builder: (context, outer) {
-        final gutterWidth = (outer.maxWidth >= 720 ? 48.0 : 32.0) * scale;
+        final gutterWidth = (outer.maxWidth >= 720 ? 48.0 : 30.0) * scale;
         return ColoredBox(
           color: theme.colorScheme.surface,
           child: Column(
@@ -295,7 +295,7 @@ class _TimetableState extends State<Timetable> with WidgetsBindingObserver {
                   border: Border(
                     bottom: BorderSide(
                       color: theme.colorScheme.outlineVariant.withValues(
-                        alpha: 0.75,
+                        alpha: 0.45,
                       ),
                     ),
                   ),

@@ -79,22 +79,54 @@ class _ExamsScreenState extends State<ExamsScreen> {
           ),
         ],
         children: [
-          if (terms.isNotEmpty)
-            AppDropdownField<String?>(
-              label: l10n.settingsTerm,
-              value: term,
-              entries: [
-                DropdownMenuEntry(value: null, label: l10n.allSemesters),
-                for (final value in terms)
-                  DropdownMenuEntry(value: value, label: value),
-              ],
-              onChanged: (value) => setState(() => _term = value),
+          Material(
+            color: theme.brightness == Brightness.dark ? theme.colorScheme.surfaceContainerLow : theme.colorScheme.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppCorners.control,
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
-          AppToggleTile(
-            title: Text(l10n.checkLocalSchedule),
-            value: _includeClasses,
-            onChanged: (value) => setState(() => _includeClasses = value),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (terms.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+                    child: AppDropdownField<String?>(
+                      label: l10n.settingsTerm,
+                      value: term,
+                      entries: [
+                        DropdownMenuEntry(value: null, label: l10n.allSemesters),
+                        for (final value in terms)
+                          DropdownMenuEntry(value: value, label: value),
+                      ],
+                      onChanged: (value) => setState(() => _term = value),
+                    ),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 12,
+                    endIndent: 12,
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.4,
+                    ),
+                  ),
+                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: AppToggleTile(
+                    title: Text(l10n.checkLocalSchedule),
+                    value: _includeClasses,
+                    onChanged: (value) =>
+                        setState(() => _includeClasses = value),
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: 8),
           if (_includeClasses && controller.timetable.schedules.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -173,27 +205,76 @@ class _ExamsScreenState extends State<ExamsScreen> {
             ],
           ],
           if (exams.isEmpty)
-            AcademicEmpty(
-              title: !_showPast && selected.isNotEmpty
-                  ? l10n.noUpcomingExams
-                  : l10n.noExams,
-              label: SyncTarget.exams.localizedAction(l10n),
-              onPressed: () => startSync(
-                context,
-                controller,
-                targets: {SyncTarget.exams},
-                term: term,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.event_available_outlined,
+                    size: 40,
+                    color: theme.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.55,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    !_showPast && selected.isNotEmpty
+                        ? l10n.noUpcomingExams
+                        : l10n.noExams,
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () => startSync(
+                          context,
+                          controller,
+                          targets: {SyncTarget.exams},
+                          term: term,
+                        ),
+                        icon: const Icon(Icons.sync_rounded, size: 18),
+                        label: Text(SyncTarget.exams.localizedAction(l10n)),
+                      ),
+                      if (selected.any((exam) => exam.isFinished(now)))
+                        OutlinedButton(
+                          onPressed: () =>
+                              setState(() => _showPast = !_showPast),
+                          child: Text(
+                            _showPast
+                                ? l10n.hideFinishedExams
+                                : l10n.showFinishedExams,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else if (selected.any((exam) => exam.isFinished(now)))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Center(
+                child: TextButton(
+                  onPressed: () => setState(() => _showPast = !_showPast),
+                  child: Text(
+                    _showPast ? l10n.hideFinishedExams : l10n.showFinishedExams,
+                  ),
+                ),
               ),
             ),
-          if (selected.any((exam) => exam.isFinished(now)))
-            TextButton(
-              onPressed: () => setState(() => _showPast = !_showPast),
-              child: Text(
-                _showPast ? l10n.hideFinishedExams : l10n.showFinishedExams,
-              ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.examAgendaSharedNote,
+            textAlign: exams.isEmpty ? TextAlign.center : TextAlign.start,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-          const SizedBox(height: 16),
-          Text(l10n.examAgendaSharedNote, style: theme.textTheme.bodySmall),
+          ),
         ],
       );
     },

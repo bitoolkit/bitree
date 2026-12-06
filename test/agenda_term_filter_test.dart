@@ -192,8 +192,10 @@ void main() {
     ], viewMode: AgendaViewMode.timeline);
 
     expect(find.byType(SegmentedButton<int>), findsNothing);
-    await _openAgendaMenu(tester);
-    expect(find.text(AppLocalizationsZh().agendaSwitchToList), findsOneWidget);
+    expect(
+      find.byTooltip(AppLocalizationsZh().agendaSwitchToList),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

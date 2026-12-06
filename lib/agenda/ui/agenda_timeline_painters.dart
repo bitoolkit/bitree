@@ -2,16 +2,21 @@ part of 'agenda_timeline.dart';
 
 /// Keep laid-out labels across frames; dates outside the working set are freed.
 class _TimelineText {
-  _TimelineText(this.style, this.scaler);
+  _TimelineText(this.style, this.accentColor, this.scaler);
 
   final TextStyle style;
+  final Color accentColor;
   final TextScaler scaler;
-  final _painters = <(String, bool), TextPainter>{};
+  final _painters = <(String, bool, bool), TextPainter>{};
   late final regularDigitWidth = _digitWidth(false);
   late final boldDigitWidth = _digitWidth(true);
 
-  TextPainter painter(String text, {bool bold = false}) {
-    final key = (text, bold);
+  TextPainter painter(
+    String text, {
+    bool bold = false,
+    bool accent = false,
+  }) {
+    final key = (text, bold, accent);
     final cached = _painters.remove(key);
     if (cached != null) {
       _painters[key] = cached;
@@ -21,6 +26,7 @@ class _TimelineText {
       text: TextSpan(
         text: text,
         style: style.copyWith(
+          color: accent ? accentColor : style.color,
           fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
         ),
       ),
@@ -72,8 +78,8 @@ class _TimelineGridPainter extends CustomPainter {
   final bool header;
   final AppLocalizations l10n;
 
-  TextPainter _text(String label, {bool bold = false}) =>
-      text.painter(label, bold: bold);
+  TextPainter _text(String label, {bool bold = false, bool accent = false}) =>
+      text.painter(label, bold: bold, accent: accent);
 
   double _textWidth(String text, {bool bold = false}) {
     final painter = _text(text, bold: bold);
@@ -117,11 +123,17 @@ class _TimelineGridPainter extends CustomPainter {
     }
     canvas.drawRect(
       Rect.fromLTRB(x(today), 0, x(tomorrow), size.height),
-      Paint()..color = scheme.primary.withValues(alpha: 0.048),
+      Paint()..color = scheme.primary.withValues(alpha: 0.04),
     );
-    final gridPaint = Paint()
+    final dayGridPaint = Paint()
       ..strokeWidth = 1
-      ..color = scheme.outlineVariant.withValues(alpha: 0.5);
+      ..color = scheme.outlineVariant.withValues(alpha: 0.28);
+    final subGridPaint = Paint()
+      ..strokeWidth = 1
+      ..color = scheme.outlineVariant.withValues(alpha: 0.16);
+    final headerBorderPaint = Paint()
+      ..strokeWidth = 1
+      ..color = scheme.outlineVariant.withValues(alpha: 0.42);
     // Text density must not change the grid's one-day / one-hour endpoints.
     final hourStep = <int>[1, 2, 3, 6, 12, 24].firstWhere(
       (hours) => hours * pixelsPerHour >= cellWidth - 0.001,
@@ -172,7 +184,8 @@ class _TimelineGridPainter extends CustomPainter {
     while (!day.isAfter(lastDay)) {
       final nextDay = DateTime.utc(day.year, day.month, day.day + 1);
       final dayX = x(day);
-      canvas.drawLine(Offset(dayX, 0), Offset(dayX, size.height), gridPaint);
+      final isToday = day == today;
+      canvas.drawLine(Offset(dayX, 0), Offset(dayX, size.height), dayGridPaint);
       // UTC calendar ordinals give a stable stride independent of panning/DST.
       final dayOrdinal = DateTime.utc(
         day.year,
@@ -189,9 +202,16 @@ class _TimelineGridPainter extends CustomPainter {
           showHours ? '$date $weekday' : date,
           Offset(dayCenter, 1),
           bold: true,
+          accent: isToday,
         );
         if (!showHours) {
-          _label(canvas, size, weekday, Offset(dayCenter, size.height / 2));
+          _label(
+            canvas,
+            size,
+            weekday,
+            Offset(dayCenter, size.height / 2),
+            accent: isToday,
+          );
         }
       }
       for (var hour = 0; hour < 24; hour += hourStep) {
@@ -201,7 +221,7 @@ class _TimelineGridPainter extends CustomPainter {
           canvas.drawLine(
             Offset(tickX, header ? size.height / 2 : 0),
             Offset(tickX, size.height),
-            gridPaint,
+            subGridPaint,
           );
         }
         if (header &&
@@ -229,7 +249,7 @@ class _TimelineGridPainter extends CustomPainter {
       canvas.drawLine(
         Offset(0, size.height),
         Offset(size.width, size.height),
-        gridPaint,
+        headerBorderPaint,
       );
     }
     canvas.restore();
@@ -241,8 +261,9 @@ class _TimelineGridPainter extends CustomPainter {
     String text,
     Offset centerTop, {
     bool bold = false,
+    bool accent = false,
   }) {
-    final painter = _text(text, bold: bold);
+    final painter = _text(text, bold: bold, accent: accent);
     final offset = Offset(centerTop.dx - painter.width / 2, centerTop.dy);
     // Full intrinsic width, fixed cell center; only the viewport clips text.
     if ((offset & painter.size).overlaps(Offset.zero & viewport)) {
@@ -262,18 +283,20 @@ class _TimelineGridPainter extends CustomPainter {
       oldDelegate.l10n.localeName != l10n.localeName;
 }
 
-/// Foreground decoration across header and lanes; never participates in input.
+/// Clean current-time hairline starting below the date header; never takes input.
 class _TimelineNowPainter extends CustomPainter {
   const _TimelineNowPainter({
     required this.center,
     required this.now,
     required this.pixelsPerHour,
+    required this.headerHeight,
     required this.color,
   });
 
   final DateTime center;
   final DateTime now;
   final double pixelsPerHour;
+  final double headerHeight;
   final Color color;
 
   @override
@@ -283,17 +306,16 @@ class _TimelineNowPainter extends CustomPainter {
         now.difference(center).inMicroseconds /
             _microsecondsPerHour *
             pixelsPerHour;
-    if (nowX < 0 || nowX > size.width) return;
+    if (nowX < 0 || nowX > size.width || headerHeight >= size.height) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.drawLine(
-      Offset(nowX, 0),
+      Offset(nowX, headerHeight),
       Offset(nowX, size.height),
       Paint()
-        ..color = color
-        ..strokeWidth = 1.5,
+        ..color = color.withValues(alpha: 0.72)
+        ..strokeWidth = 1.25,
     );
-    canvas.drawCircle(Offset(nowX, 3), 3, Paint()..color = color);
     canvas.restore();
   }
 
@@ -305,5 +327,6 @@ class _TimelineNowPainter extends CustomPainter {
       oldDelegate.center != center ||
       oldDelegate.now != now ||
       oldDelegate.pixelsPerHour != pixelsPerHour ||
+      oldDelegate.headerHeight != headerHeight ||
       oldDelegate.color != color;
 }

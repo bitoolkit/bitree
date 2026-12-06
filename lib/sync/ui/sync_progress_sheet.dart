@@ -121,7 +121,7 @@ class _SyncProgressSheetState extends State<_SyncProgressSheet> {
                     title: l10n.schoolAccount,
                     detail: pendingSchoolTargets
                         .map((target) => target.localizedTitle(l10n))
-                        .join(' · '),
+                        .join('  '),
                     action: schoolNeedsLogin
                         ? l10n.loginAction
                         : l10n.verifyAction,

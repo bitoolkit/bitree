@@ -7,7 +7,8 @@ import '../../l10n/formats.dart';
 import '../../l10n/l10n.dart';
 import '../../schedule/section_times.dart';
 import '../../ui/app_dialog.dart';
-import '../../ui/app_dropdown_field.dart';
+import '../../ui/app_menu_anchor.dart';
+import '../../ui/app_menu_trigger.dart';
 import '../../ui/design.dart';
 import '../../ui/selection_controls.dart';
 import '../model.dart';
@@ -56,29 +57,44 @@ class ClassroomTimeField extends StatelessWidget {
       _TimePreset.custom: l10n.customPeriods,
     };
 
-    return AppDropdownField<_TimePreset>(
-      label: l10n.freeTime,
-      value: selected,
-      textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 13),
-      entries: [
+    final scheme = Theme.of(context).colorScheme;
+    final active = value != null;
+    final label = active ? value!.localizedTime(l10n) : names[_TimePreset.all]!;
+    final foreground = active ? scheme.onPrimaryContainer : scheme.onSurface;
+
+    Future<void> selectPreset(_TimePreset preset) async {
+      if (preset != _TimePreset.custom) {
+        onChanged(ranges[preset]);
+        return;
+      }
+      final selection = await showAppDialog<({ClassroomPeriod? period})>(
+        context: context,
+        builder: (_) => _ClassroomTimeDialog(
+          initial: value ?? (start: current ?? 1, end: current ?? 2),
+        ),
+      );
+      if (selection != null && context.mounted) {
+        onChanged(selection.period);
+      }
+    }
+
+    return AppMenuAnchor(
+      menuChildren: [
         for (final preset in [
           _TimePreset.all,
           ...ranges.keys,
           _TimePreset.custom,
         ])
-          DropdownMenuEntry(
-            value: preset,
-            label: preset == selected && value != null
-                ? value!.localizedTime(l10n)
-                : names[preset]!,
-            labelWidget: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+          AppMenuItemButton(
+            selected: preset == selected,
+            onPressed: () => selectPreset(preset),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(names[preset]!),
-                  const SizedBox(height: 2),
                   Text(switch (preset) {
                     _TimePreset.all => l10n.viewAllFreePeriods,
                     _TimePreset.custom => l10n.chooseOneOrMoreSections,
@@ -92,21 +108,54 @@ class ClassroomTimeField extends StatelessWidget {
             ),
           ),
       ],
-      onChanged: (preset) async {
-        if (preset != _TimePreset.custom) {
-          onChanged(ranges[preset]);
-          return;
-        }
-        final selection = await showAppDialog<({ClassroomPeriod? period})>(
-          context: context,
-          builder: (_) => _ClassroomTimeDialog(
-            initial: value ?? (start: current ?? 1, end: current ?? 2),
+      builder: (context, menu, isOpen) => Semantics(
+        button: true,
+        label: '${l10n.freeTime}: $label',
+        child: Material(
+          color: active ? scheme.primaryContainer : scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppCorners.control,
+            side: BorderSide(
+              color: active
+                  ? scheme.primary.withValues(alpha: 0.35)
+                  : scheme.outlineVariant.withValues(alpha: 0.55),
+            ),
           ),
-        );
-        if (selection != null && context.mounted) {
-          onChanged(selection.period);
-        }
-      },
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => isOpen ? menu.close() : menu.open(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.schedule_outlined,
+                    size: 16,
+                    color: active ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: foreground,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  IconTheme(data: IconThemeData(color: foreground), child: AppMenuArrow(isOpen: isOpen)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

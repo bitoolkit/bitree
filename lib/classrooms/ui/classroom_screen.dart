@@ -9,7 +9,8 @@ import '../../schedule/controller.dart';
 import '../../school/controller.dart';
 import '../../school/ui/school_screen.dart';
 import '../../school/ui/school_verification_dialog.dart';
-import '../../ui/app_dropdown_field.dart';
+import '../../ui/app_menu_anchor.dart';
+import '../../ui/app_menu_trigger.dart';
 import '../../ui/app_page.dart';
 import '../../ui/app_pickers.dart';
 import '../../ui/campus_time_builder.dart';
@@ -138,73 +139,105 @@ class _ClassroomScreenState extends State<ClassroomScreen> {
         : _queryState.date == tomorrow
         ? _DateChoice.tomorrow
         : _DateChoice.other;
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 13);
     final l10n = context.l10n;
+    final campusName = directory.campuses
+        .firstWhere(
+          (c) => c.code == _queryState.campusCode,
+          orElse: () => directory.campuses.first,
+        )
+        .name;
+    final dateLabel = switch (dateChoice) {
+      _DateChoice.today => l10n.todayDate('${today.month}/${today.day}'),
+      _DateChoice.tomorrow => l10n.tomorrowDate(
+        '${tomorrow.month}/${tomorrow.day}',
+      ),
+      _DateChoice.other =>
+        _queryState.date.year == now.year
+            ? '${_queryState.date.month}/${_queryState.date.day} '
+                  '${localizedShortWeekday(l10n, _queryState.date.weekday)}'
+            : dateText(_queryState.date),
+    };
+    final buildingLabel = _queryState.buildingFilter == null
+        ? l10n.allBuildings
+        : _queryState.buildingFilter == wenCuiBuildingFilter
+        ? l10n.wencuiBuildingAll
+        : _queryState.buildings
+                  .where(
+                    (b) => buildingFilterKey(b) == _queryState.buildingFilter,
+                  )
+                  .firstOrNull
+                  ?.name ??
+              l10n.allBuildings;
 
-    return _QueryFields(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        AppDropdownField<String>(
-          label: l10n.campus,
-          value: _queryState.campusCode!,
-          textStyle: style,
-          entries: [
+        _FilterPill(
+          icon: Icons.location_on_outlined,
+          label: campusName,
+          semanticsLabel: l10n.campus,
+          menuChildren: [
             for (final campus in directory.campuses)
-              DropdownMenuEntry(value: campus.code, label: campus.name),
+              AppMenuItemButton(
+                selected: campus.code == _queryState.campusCode,
+                onPressed: () => _queryState.selectCampus(campus.code),
+                child: Text(campus.name),
+              ),
           ],
-          onChanged: _queryState.selectCampus,
         ),
-        AppDropdownField<_DateChoice>(
-          label: l10n.date,
-          value: dateChoice,
-          textStyle: style,
-          entries: [
-            DropdownMenuEntry(
-              value: _DateChoice.today,
-              label: l10n.todayDate('${today.month}/${today.day}'),
+        _FilterPill(
+          icon: Icons.calendar_today_outlined,
+          label: dateLabel,
+          semanticsLabel: l10n.date,
+          active: dateChoice != _DateChoice.today,
+          menuChildren: [
+            AppMenuItemButton(
+              selected: dateChoice == _DateChoice.today,
+              onPressed: () => _queryState.selectDate(today),
+              child: Text(l10n.todayDate('${today.month}/${today.day}')),
             ),
-            DropdownMenuEntry(
-              value: _DateChoice.tomorrow,
-              label: l10n.tomorrowDate('${tomorrow.month}/${tomorrow.day}'),
+            AppMenuItemButton(
+              selected: dateChoice == _DateChoice.tomorrow,
+              onPressed: () => _queryState.selectDate(tomorrow),
+              child: Text(
+                l10n.tomorrowDate('${tomorrow.month}/${tomorrow.day}'),
+              ),
             ),
-            DropdownMenuEntry(
-              value: _DateChoice.other,
-              label: _queryState.date.year == now.year
-                  ? '${_queryState.date.month}/${_queryState.date.day} '
-                        '${localizedShortWeekday(l10n, _queryState.date.weekday)}'
-                  : dateText(_queryState.date),
-              labelWidget: Text(l10n.otherDate),
+            AppMenuItemButton(
+              selected: dateChoice == _DateChoice.other,
+              onPressed: () => unawaited(_pickDate()),
+              child: Text(l10n.otherDate),
             ),
           ],
-          onChanged: (value) {
-            switch (value) {
-              case _DateChoice.today:
-                _queryState.selectDate(today);
-              case _DateChoice.tomorrow:
-                _queryState.selectDate(tomorrow);
-              case _DateChoice.other:
-                unawaited(_pickDate());
-            }
-          },
         ),
-        AppDropdownField<String?>(
-          label: l10n.building,
-          value: _queryState.buildingFilter,
-          textStyle: style,
-          entries: [
-            DropdownMenuEntry(value: null, label: l10n.allBuildings),
+        _FilterPill(
+          icon: Icons.apartment_outlined,
+          label: buildingLabel,
+          semanticsLabel: l10n.building,
+          active: _queryState.buildingFilter != null,
+          menuChildren: [
+            AppMenuItemButton(
+              selected: _queryState.buildingFilter == null,
+              onPressed: () => _queryState.selectBuilding(null),
+              child: Text(l10n.allBuildings),
+            ),
             if (_queryState.buildings.any((building) => building.isWenCui))
-              DropdownMenuEntry(
-                value: wenCuiBuildingFilter,
-                label: l10n.wencuiBuildingAll,
+              AppMenuItemButton(
+                selected: _queryState.buildingFilter == wenCuiBuildingFilter,
+                onPressed: () =>
+                    _queryState.selectBuilding(wenCuiBuildingFilter),
+                child: Text(l10n.wencuiBuildingAll),
               ),
             for (final building in _queryState.buildings)
-              DropdownMenuEntry(
-                value: buildingFilterKey(building),
-                label: building.name,
+              AppMenuItemButton(
+                selected:
+                    _queryState.buildingFilter == buildingFilterKey(building),
+                onPressed: () =>
+                    _queryState.selectBuilding(buildingFilterKey(building)),
+                child: Text(building.name),
               ),
           ],
-          onChanged: (value) => _queryState.selectBuilding(value),
         ),
         ClassroomTimeField(
           value: _queryState.period,
@@ -261,13 +294,13 @@ class _ClassroomScreenState extends State<ClassroomScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                period == null
-                    ? l10n.showsFreePeriods
-                    : l10n.freeThroughoutPeriod(period.localizedTime(l10n)),
-                style: theme.textTheme.bodySmall,
-              ),
+              if (period != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.freeThroughoutPeriod(period.localizedTime(l10n)),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
               if (_queryState.busy) ...[
                 const SizedBox(height: 12),
                 const LinearProgressIndicator(minHeight: appProgressHeight),
@@ -324,7 +357,7 @@ class _ClassroomScreenState extends State<ClassroomScreen> {
             child: Divider(
               height: 1,
               thickness: 1,
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
             ),
           ),
           itemBuilder: (context, index) {

@@ -186,7 +186,7 @@ class _WencuiMapScreenState extends State<WencuiMapScreen> {
                     if (course.weekday case final weekday?)
                       localizedShortWeekday(l10n, weekday),
                     localizedCourseSection(l10n, course),
-                  ].join(' · '),
+                  ].join('  '),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded, size: 20),
                 onTap: () {
@@ -216,7 +216,7 @@ class _WencuiMapScreenState extends State<WencuiMapScreen> {
                   : localizedWencuiWingFloor(l10n, place.wing, place.floor!),
               if (place.room != null && atlas.room(place.label) == null)
                 l10n.viewBuildingBounds,
-            ].join(' · '),
+            ].join('  '),
           ),
           onTap: () => _selectPlace(place, atlas),
         ),
@@ -228,7 +228,7 @@ class _WencuiMapScreenState extends State<WencuiMapScreen> {
             leading: const Icon(Icons.school_outlined),
             title: Text(course.name),
             subtitle: Text(
-              '${localizedWencuiPlace(l10n, place)} · '
+              '${localizedWencuiPlace(l10n, place)}  '
               '${localizedCourseSection(l10n, course)}',
             ),
             onTap: () => _selectPlace(place, atlas, course: course),
