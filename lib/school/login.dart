@@ -59,11 +59,17 @@ class SchoolLogin {
     );
     final location = preflight.location;
     if (location == null) {
-      throw const SchoolRequestError('学校登录入口未返回认证地址。');
+      throw SchoolConnectionError(
+        preflight.url,
+        const SchoolRequestError('学校登录入口未返回认证地址。'),
+      );
     }
     final service = location.queryParameters['service'];
     if (service == null || service.isEmpty) {
-      throw const SchoolRequestError('学校登录入口未返回有效服务地址。');
+      throw SchoolConnectionError(
+        preflight.url,
+        const SchoolRequestError('学校登录入口未返回有效服务地址。'),
+      );
     }
     final callback = await _authenticate(account, Uri.parse(service));
     await _openCallback(callback);

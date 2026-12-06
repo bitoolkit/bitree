@@ -74,8 +74,11 @@ class SchoolSession {
           response.text.contains('authserver/login')) {
         throw const SessionExpired();
       }
-      throw SchoolRequestError(
-        schoolPageError(response.text) ?? '学校接口暂时未返回数据，请稍后重试。',
+      throw SchoolConnectionError(
+        response.url,
+        SchoolRequestError(
+          schoolPageError(response.text) ?? '学校接口暂时未返回数据，请稍后重试。',
+        ),
       );
     }
     return response.json;
@@ -132,7 +135,10 @@ class SchoolSession {
     checkActive();
     for (var redirects = 0; redirects <= 10; redirects++) {
       if (!isSchoolUrl(url)) {
-        throw const SchoolRequestError('学校请求跳转到了未授权的网站。');
+        throw SchoolConnectionError(
+          url,
+          const SchoolRequestError('学校请求跳转到了未授权的网站。'),
+        );
       }
       if (stopAtLogin && isSchoolLogin(url)) throw const SessionExpired();
 
@@ -195,7 +201,10 @@ class SchoolSession {
             [301, 302, 303, 307, 308].contains(result.status)) {
           final location = result.location;
           if (location == null) {
-            throw SchoolRequestError('学校请求返回了重定向，但没有提供目标地址。');
+            throw SchoolConnectionError(
+              url,
+              const SchoolRequestError('学校请求返回了重定向，但没有提供目标地址。'),
+            );
           }
           final next = network.route(location);
           if ([301, 302, 303].contains(result.status)) {
@@ -212,7 +221,9 @@ class SchoolSession {
             _ => '请求失败（${result.status}）：${url.host}${url.path}',
           };
           final failure = SchoolRequestError(message);
-          if (result.status == 403 || result.status >= 500) {
+          if (result.status == 403 ||
+              result.status == 404 ||
+              result.status >= 500) {
             throw SchoolConnectionError(url, failure);
           }
           throw failure;

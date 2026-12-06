@@ -28,8 +28,12 @@ class SchoolConnectionError implements Exception {
   final Uri url;
   final Object cause;
 
+  String get endpoint => url.hasAuthority
+      ? '${url.scheme}://${url.host}${url.path}'
+      : '${url.scheme}:${url.path}';
+
   @override
-  String toString() => cause.toString();
+  String toString() => '$endpoint: $cause';
 }
 
 class SchoolStorageError implements Exception {

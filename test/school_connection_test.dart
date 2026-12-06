@@ -62,13 +62,14 @@ void main() {
     HttpRequest request, {
     int status = 200,
     Uri? location,
+    String body = 'school response',
   }) async {
     if (location != null) {
       request.response.headers.set(HttpHeaders.locationHeader, '$location');
     }
     request.response
       ..statusCode = status
-      ..write('school response');
+      ..write(body);
     await request.response.close();
   }
 
@@ -466,6 +467,72 @@ void main() {
       }, network),
     );
   }
+
+  test(
+    'Direct probe rejects a redirect to a non-school host and selects WebVPN',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final connection = SchoolConnection(MemorySchoolStorage());
+      final result = connection.run(
+        service,
+        (session) async => session.network,
+      );
+      final requests = await probes();
+      await reply(
+        requests[SchoolNetwork.campus]!,
+        status: 302,
+        location: Uri.parse('http://10.0.0.55/srun_portal_pc'),
+      );
+      await reply(
+        requests[SchoolNetwork.webvpn]!,
+        status: 302,
+        location: Uri.https('webvpn.bit.edu.cn', '/login'),
+      );
+      expect(await result, SchoolNetwork.webvpn);
+    }, network),
+  );
+
+  test(
+    'Direct probe rejects an intercepted access-denied page and selects WebVPN',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final connection = SchoolConnection(MemorySchoolStorage());
+      final result = connection.run(
+        service,
+        (session) async => session.network,
+      );
+      final requests = await probes();
+      await reply(
+        requests[SchoolNetwork.campus]!,
+        body: '<html><body>您没有权限访问该资源</body></html>',
+      );
+      await reply(requests[SchoolNetwork.webvpn]!);
+      expect(await result, SchoolNetwork.webvpn);
+    }, network),
+  );
+
+  test(
+    'Direct JSON HTML error page switches to WebVPN',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final connection = SchoolConnection(MemorySchoolStorage());
+      final attempts = <SchoolNetwork>[];
+      final result = connection.run(service, (session) async {
+        attempts.add(session.network);
+        return session.json('modules/jshkcb/dqxnxq.do');
+      });
+      final probeRequests = await probes();
+      await reply(probeRequests[SchoolNetwork.campus]!);
+
+      final directRequest = await nextRequest();
+      expect(directRequest.uri.pathSegments.first, 'jxzxehallapp.bit.edu.cn');
+      await reply(directRequest, body: '<html><body>校园网拦截页</body></html>');
+
+      final vpnRequest = await nextRequest();
+      expect(vpnRequest.uri.pathSegments.first, 'webvpn.bit.edu.cn');
+      await reply(vpnRequest, body: '{"ok":true}');
+
+      expect(await result, {'ok': true});
+      expect(attempts, [SchoolNetwork.campus, SchoolNetwork.webvpn]);
+    }, network),
+  );
 
   test(
     'Unresponsive probes time out and close their connections',

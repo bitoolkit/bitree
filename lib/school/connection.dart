@@ -54,7 +54,7 @@ class SchoolConnection {
           final next = networks.single;
           AppDiagnostics.instance.info(
             '${session.network.label}连接失败，改用${next.label}：'
-            '${failure.url.origin}${failure.url.path}（${failure.cause}）',
+            '${failure.endpoint}（${failure.cause}）',
           );
           reason = '${session.network.label}连接失败后切换';
           session = _open(next);
@@ -82,9 +82,10 @@ class SchoolConnection {
       final url = session.network.route(service);
       try {
         // Probe only the service entry, without cookies, redirects or login.
-        await session
+        final response = await session
             .request(url, followRedirects: false, anonymous: true)
             .timeout(_probeTimeout);
+        _validateProbeResponse(response);
         _cancellation.check();
         if (!ready.isCompleted) ready.complete(session);
       } on Exception catch (failure, stack) {
@@ -119,6 +120,28 @@ class SchoolConnection {
       for (final session in sessions) {
         if (session != selected) _close(session);
       }
+    }
+  }
+
+  void _validateProbeResponse(SchoolResponse response) {
+    if ([301, 302, 303, 307, 308].contains(response.status)) {
+      final location = response.location;
+      if (location == null) {
+        throw SchoolConnectionError(
+          response.url,
+          const SchoolRequestError('学校请求返回了重定向，但没有提供目标地址。'),
+        );
+      }
+      if (!isSchoolUrl(location)) {
+        throw SchoolConnectionError(
+          location,
+          const SchoolRequestError('学校请求跳转到了未授权的网站。'),
+        );
+      }
+      return;
+    }
+    if (schoolPageError(response.text) case final message?) {
+      throw SchoolConnectionError(response.url, SchoolRequestError(message));
     }
   }
 

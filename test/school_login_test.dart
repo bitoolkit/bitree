@@ -522,4 +522,22 @@ void main() {
       }, network),
     );
   }
+
+  test(
+    'Teaching preflight without a redirect throws SchoolConnectionError for route fallback',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final result = login().signIn();
+      final expectation = expectLater(
+        result,
+        throwsA(isA<SchoolConnectionError>()),
+      );
+      final preflight = await nextRequest();
+      expect(
+        preflight.uri.path,
+        '/jxzxehall.bit.edu.cn/auth-protocol-core/login',
+      );
+      await reply(preflight, body: '<html>portal intercept</html>');
+      await expectation;
+    }, network),
+  );
 }
