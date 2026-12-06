@@ -194,7 +194,84 @@ void main() {
     );
   });
 
-  test('Eclass courses scan concurrently within the request limit', () async {
+  test('Lexue via WebVPN unroutes rewritten links to canonical Lexue URLs', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final lexueVpnPrefix =
+        '/webvpn.bit.edu.cn${SchoolNetwork.webvpn.route(DeadlineSource.lexue.origin).path}';
+    final lexueVpnOrigin =
+        '${SchoolNetwork.webvpn.route(DeadlineSource.lexue.origin)}';
+    server.listen((request) async {
+      final path = request.uri.path;
+      expect(path, startsWith(lexueVpnPrefix));
+      final subPath = path.substring(lexueVpnPrefix.length);
+      request.response.headers.contentType = ContentType(
+        'text',
+        'html',
+        charset: 'utf-8',
+      );
+      switch (subPath) {
+        case '/calendar/export.php':
+          request.response.write(
+            '<div class="calendarurl">'
+            '$lexueVpnOrigin/calendar/export_execute.php?userid=1&vpn-12-o2-lexue.bit.edu.cn'
+            '</div>',
+          );
+        case '/calendar/export_execute.php':
+          request.response.write('BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n');
+        case '/my/':
+          request.response.write(
+            '<a href="$lexueVpnOrigin/course/view.php?id=18553">概率论</a>',
+          );
+        case '/lib/ajax/service.php':
+          respondJson(request, [
+            {'error': false, 'data': {'courses': []}},
+          ]);
+        case '/course/view.php':
+          request.response.write(
+            '<div id="region-main"><div class="activityinstance">'
+            '<a href="/https/${SchoolNetwork.webvpn.route(DeadlineSource.lexue.origin).pathSegments[1]}/mod/assign/view.php?id=541355">'
+            '<span class="instancename">第五周作业</span></a></div></div>',
+          );
+        case '/mod/assign/view.php':
+          request.response.write(
+            '<div data-region="activity-dates">'
+            '<div><strong>到期日：</strong> 2026年11月7日 星期六 03:30</div>'
+            '</div>',
+          );
+        default:
+          request.response.statusCode = HttpStatus.notFound;
+      }
+      await request.response.close();
+    });
+
+    SchoolSession? session;
+    addTearDown(() => session?.close());
+    final page = SchoolResponse(
+      url: SchoolNetwork.webvpn.route(DeadlineSource.lexue.loginPage),
+      status: HttpStatus.ok,
+      location: null,
+      bytes: Uint8List.fromList(
+        utf8.encode('<script>M.cfg = {"sesskey":"test"};</script>'),
+      ),
+    );
+    final entries = await HttpOverrides.runWithHttpOverrides(() {
+      session = SchoolSession(
+        network: SchoolNetwork.webvpn,
+        storage: MemorySchoolStorage(),
+      );
+      return fetchLexueDeadlines(session!, page);
+    }, LocalHttpOverrides(server.port));
+
+    expect(entries, hasLength(1));
+    expect(entries.single.id, 'lexue-cmid-541355');
+    expect(
+      entries.single.url,
+      Uri.https('lexue.bit.edu.cn', '/mod/assign/view.php', {'id': '541355'}),
+    );
+  });
+
+    test('Eclass courses scan concurrently within the request limit', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     final activityCourses = <String>[];

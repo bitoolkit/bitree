@@ -6,6 +6,7 @@ import 'package:bitree/agenda/deadline_source.dart';
 import 'package:bitree/agenda/model.dart';
 import 'package:bitree/core/async/cancelable_request.dart';
 import 'package:bitree/school/controller.dart';
+import 'package:bitree/school/network.dart';
 import 'package:bitree/school/service.dart';
 import 'package:bitree/school/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,6 +164,15 @@ void main() {
       final hosts = <String>{};
       server.listen((request) async {
         final path = request.uri.path;
+        if (path.startsWith('/webvpn.bit.edu.cn/')) {
+          expect(
+            path,
+            '/webvpn.bit.edu.cn${SchoolNetwork.webvpn.route(source.loginPage).path}',
+          );
+          request.response.statusCode = HttpStatus.serviceUnavailable;
+          await request.response.close();
+          return;
+        }
         hosts.add(request.uri.pathSegments.first);
         switch (path) {
           case '/lexue.bit.edu.cn/login/index.php':
@@ -218,6 +228,8 @@ void main() {
     server.listen((request) async {
       request.response.headers.contentType = ContentType.json;
       switch (request.uri.path) {
+        case final path when path.startsWith('/webvpn.bit.edu.cn/'):
+          request.response.statusCode = HttpStatus.serviceUnavailable;
         case '/zy-eclass.bit.edu.cn/user/courses':
           request.response.write('{}');
         case '/zy-eclass.bit.edu.cn/api/my-courses':
@@ -314,6 +326,8 @@ void main() {
     server.listen((request) async {
       request.response.headers.contentType = ContentType.json;
       switch (request.uri.path) {
+        case final path when path.startsWith('/webvpn.bit.edu.cn/'):
+          request.response.statusCode = HttpStatus.serviceUnavailable;
         case '/zy-eclass.bit.edu.cn/user/courses':
           request.response.write('{}');
         case '/zy-eclass.bit.edu.cn/api/my-courses':
@@ -419,7 +433,8 @@ void main() {
       app.school.cancel();
       expect(await updating, isFalse);
     }, LocalHttpOverrides(server.port));
-    expect(hosts, ['lexue.bit.edu.cn']);
+    expect(hosts, isNotEmpty);
+    expect(hosts, everyElement(anyOf('lexue.bit.edu.cn', 'webvpn.bit.edu.cn')));
     expect(app.agenda.entries, isEmpty);
     expect(app.school.busy, isFalse);
   });

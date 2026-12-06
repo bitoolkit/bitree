@@ -439,6 +439,8 @@ void main() {
           final expectation = stillExpired
               ? expectLater(result, throwsA(isA<SessionExpired>()))
               : expectLater(result, completion('deadlines'));
+          final probeRequests = await probes();
+          await reply(probeRequests[SchoolNetwork.campus]!);
           for (var attempt = 0; attempt < 2; attempt++) {
             final request = await nextRequest();
             expect(request.uri.path, '/${source.host}${source.loginPage.path}');
@@ -452,18 +454,31 @@ void main() {
     }
 
     test(
-      '${source.name} uses one direct request without probing WebVPN',
+      '${source.name} probes direct and WebVPN and falls back to WebVPN',
       () => HttpOverrides.runWithHttpOverrides(() async {
         final connection = SchoolConnection(MemorySchoolStorage());
-        final result = connection.run(source.loginPage, (session) {
-          expect(session.network, SchoolNetwork.campus);
-          return session.request(source.loginPage);
+        final result = connection.run(source.loginPage, (session) async {
+          final response = await session.request(source.loginPage);
+          return (network: session.network, status: response.status);
         });
+        final probeRequests = await probes();
+        expect(
+          probeRequests[SchoolNetwork.campus]!.uri.path,
+          '/${source.host}${source.loginPage.path}',
+        );
+        expect(
+          probeRequests[SchoolNetwork.webvpn]!.uri.path,
+          '/webvpn.bit.edu.cn${SchoolNetwork.webvpn.route(source.loginPage).path}',
+        );
+        await reply(probeRequests[SchoolNetwork.campus]!, status: 503);
+        await reply(probeRequests[SchoolNetwork.webvpn]!);
         final request = await nextRequest();
-        expect(request.uri.pathSegments.first, source.host);
-        expect(network.clients.length, 1);
+        expect(
+          request.uri.path,
+          '/webvpn.bit.edu.cn${SchoolNetwork.webvpn.route(source.loginPage).path}',
+        );
         await reply(request);
-        expect((await result).status, 200);
+        expect(await result, (network: SchoolNetwork.webvpn, status: 200));
       }, network),
     );
   }
@@ -533,6 +548,33 @@ void main() {
       expect(attempts, [SchoolNetwork.campus, SchoolNetwork.webvpn]);
     }, network),
   );
+
+  test('SchoolNetwork routes learning hosts and unroutes WebVPN URLs', () {
+    for (final host in [
+      'lexue.bit.edu.cn',
+      'zy-eclass.bit.edu.cn',
+      'zy-identity.bit.edu.cn',
+    ]) {
+      final direct = Uri.https(host, '/path', {'id': '7'});
+      final routed = SchoolNetwork.webvpn.route(direct);
+      expect(routed.host, 'webvpn.bit.edu.cn');
+      expect(SchoolNetwork.webvpn.route(routed), routed);
+      expect(SchoolNetwork.unroute(routed), direct);
+    }
+
+    final proxiedSso = Uri.parse(
+      'https://webvpn.bit.edu.cn/https/'
+      '77726476706e69737468656265737421e3e44ed225397c1e7b0c9ce29b5b'
+      '/cas/login?vpn-12-o2-sso.bit.edu.cn&service=https%3A%2F%2Flexue.bit.edu.cn%2Flogin%2Findex.php',
+    );
+    expect(
+      SchoolNetwork.webvpn.route(proxiedSso),
+      Uri.parse(
+        'https://sso.bit.edu.cn/cas/login?service=https%3A%2F%2Flexue.bit.edu.cn%2Flogin%2Findex.php',
+      ),
+    );
+    expect(isSchoolLogin(Uri.https('webvpn.bit.edu.cn', '/fingerprint')), isTrue);
+  });
 
   test(
     'Unresponsive probes time out and close their connections',

@@ -122,7 +122,7 @@ class SchoolSession {
     required bool checkStatus,
     required bool anonymous,
   }) async {
-    var url = target;
+    var url = network.route(target);
     var payload = form != null
         ? Uri(queryParameters: form).query
         : jsonBody != null

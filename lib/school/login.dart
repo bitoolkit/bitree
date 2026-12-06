@@ -40,9 +40,22 @@ class SchoolLogin {
     Uri entry, {
     SchoolCredentials? credentials,
   }) async {
-    final response = await session.request(entry);
+    final target = session.network.route(entry);
+    var response = await session.request(target);
     if (!isSchoolLogin(response.url)) return response;
     final account = await _credentials(credentials);
+    if (session.network == SchoolNetwork.webvpn &&
+        response.url.host == 'webvpn.bit.edu.cn') {
+      await _prepareNetwork(account);
+      response = await session.request(target);
+      if (!isSchoolLogin(response.url)) return response;
+      if (response.url.host == 'webvpn.bit.edu.cn') {
+        throw SchoolConnectionError(
+          response.url,
+          const SchoolRequestError('未能建立 WebVPN 会话，请重试。'),
+        );
+      }
+    }
     final callback = await _authenticate(account, entry, loginPage: response);
     return _openCallback(callback);
   }

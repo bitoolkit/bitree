@@ -524,6 +524,105 @@ void main() {
   }
 
   test(
+    'openService prepares WebVPN gateway session and unwraps proxied SSO redirects',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      await storage.saveCookies(
+        SchoolNetwork.webvpn,
+        Uri.https('sso.bit.edu.cn', '/cas/login'),
+        [Cookie('TGC', 'existing-sso-session')..path = '/'],
+      );
+      session = SchoolSession(network: SchoolNetwork.webvpn, storage: storage);
+      final auth = SchoolLogin(
+        session,
+        (_) async => throw StateError('No verification should open'),
+      );
+      final routedLexue = SchoolNetwork.webvpn.route(lexue.loginPage);
+      final result = auth.openService(lexue.loginPage);
+      final expectation = expectLater(
+        result,
+        completion(
+          isA<SchoolResponse>().having(
+            (page) => page.url.path,
+            'final path',
+            routedLexue.path,
+          ),
+        ),
+      );
+
+      // Initial service hit bounces to WebVPN login -> fingerprint.
+      final initial = await nextRequest();
+      expect(initial.uri.path, '/webvpn.bit.edu.cn${routedLexue.path}');
+      await reply(
+        initial,
+        status: 302,
+        location: Uri.https('webvpn.bit.edu.cn', '/login'),
+      );
+      final vpnLoginBounce = await nextRequest();
+      expect(vpnLoginBounce.uri.path, '/webvpn.bit.edu.cn/login');
+      await reply(
+        vpnLoginBounce,
+        status: 302,
+        location: Uri.https('webvpn.bit.edu.cn', '/fingerprint'),
+      );
+      final fingerprintBounce = await nextRequest();
+      expect(fingerprintBounce.uri.path, '/webvpn.bit.edu.cn/fingerprint');
+      await reply(fingerprintBounce, body: '<html>fingerprint</html>');
+
+      // _prepareNetwork establishes WebVPN gateway session via direct SSO.
+      final vpnPrepare = await nextRequest();
+      expect(vpnPrepare.uri.path, '/webvpn.bit.edu.cn/login');
+      await reply(vpnPrepare);
+      final vpnSso = await nextRequest();
+      expect(vpnSso.uri.path, '/sso.bit.edu.cn/cas/login');
+      await reply(
+        vpnSso,
+        status: 302,
+        location: Uri.https('webvpn.bit.edu.cn', '/cas-callback'),
+      );
+      final vpnCallback = await nextRequest();
+      expect(vpnCallback.uri.path, '/webvpn.bit.edu.cn/cas-callback');
+      vpnCallback.response.cookies.add(Cookie('vpn', 'ready')..path = '/');
+      await reply(vpnCallback);
+
+      // Service retry redirects through WebVPN-encoded SSO, which unwraps to
+      // direct sso.bit.edu.cn and routes the ticket callback back into WebVPN.
+      final retryService = await nextRequest();
+      expect(retryService.uri.path, '/webvpn.bit.edu.cn${routedLexue.path}');
+      expect(
+        retryService.headers.value(HttpHeaders.cookieHeader),
+        contains('vpn=ready'),
+      );
+      await reply(
+        retryService,
+        status: 302,
+        location: Uri.parse(
+          'https://webvpn.bit.edu.cn/https/'
+          '77726476706e69737468656265737421e3e44ed225397c1e7b0c9ce29b5b'
+          '/cas/login?service=https%3A%2F%2Flexue.bit.edu.cn%2Flogin%2Findex.php',
+        ),
+      );
+      final serviceSso = await nextRequest();
+      expect(serviceSso.uri.path, '/sso.bit.edu.cn/cas/login');
+      await reply(
+        serviceSso,
+        status: 302,
+        location: lexue.loginPage.replace(queryParameters: {'ticket': 'st-1'}),
+      );
+      final serviceCallback = await nextRequest();
+      expect(
+        serviceCallback.uri.path,
+        '/webvpn.bit.edu.cn${routedLexue.path}',
+      );
+      expect(serviceCallback.uri.queryParameters['ticket'], 'st-1');
+      await reply(
+        serviceCallback,
+        body: '<script>M.cfg={"sesskey":"vpn-ok"};</script>',
+      );
+      await expectation;
+    }, network),
+  );
+
+  test(
     'Teaching preflight without a redirect throws SchoolConnectionError for route fallback',
     () => HttpOverrides.runWithHttpOverrides(() async {
       final result = login().signIn();

@@ -8,6 +8,7 @@ import '../../agenda/model.dart';
 import '../../core/async/cancelable_request.dart';
 import '../../core/json.dart';
 import '../errors.dart';
+import '../network.dart';
 import '../session.dart';
 
 part 'lexue_calendar.dart';
@@ -73,7 +74,8 @@ Future<List<AgendaEntry>> _calendarDeadlines(
     throw const FormatException('乐学未返回日历导出地址');
   }
   final address = RegExp(r'https://\S+').firstMatch(block.text)?[0];
-  final url = address == null ? null : Uri.tryParse(address);
+  final parsed = address == null ? null : Uri.tryParse(address);
+  final url = parsed == null ? null : SchoolNetwork.unroute(parsed);
   if (url == null ||
       url.host != source.host ||
       url.userInfo.isNotEmpty ||
@@ -860,7 +862,13 @@ Uri? _schoolUri(String? value, {required Uri base}) {
   if (value == null) return null;
   final parsed = Uri.tryParse(value.trim());
   if (parsed == null || parsed.userInfo.isNotEmpty) return null;
-  final uri = parsed.hasScheme ? parsed : base.resolveUri(parsed);
+  final canonicalBase = SchoolNetwork.unroute(base);
+  final resolved = parsed.hasScheme
+      ? parsed
+      : parsed.path.startsWith('/https/') || parsed.path.startsWith('/http/')
+      ? base.resolveUri(parsed)
+      : canonicalBase.resolveUri(parsed);
+  final uri = SchoolNetwork.unroute(resolved);
   if (!uri.hasScheme ||
       uri.host != DeadlineSource.lexue.host ||
       (uri.scheme != 'https' && uri.scheme != 'http')) {
