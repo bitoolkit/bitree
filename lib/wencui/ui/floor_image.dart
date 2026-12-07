@@ -13,7 +13,7 @@ class WencuiFloorImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = Image.asset(
-      'assets/wencui/$floor.jpg',
+      'assets/wencui/$floor.webp',
       fit: BoxFit.contain,
       width: wencuiFloorSize.width,
       height: wencuiFloorSize.height,

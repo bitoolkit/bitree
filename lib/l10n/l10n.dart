@@ -4,6 +4,7 @@ import 'app_localizations.dart';
 import 'app_localizations_zh.dart';
 
 export 'app_localizations.dart';
+export 'delegates.dart';
 
 extension AppLocalizationsContext on BuildContext {
   /// Feature tests render individual widgets without the application delegate.

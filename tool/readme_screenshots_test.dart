@@ -165,7 +165,7 @@ Future<void> main() async {
       );
       await tester.runAsync(
         () => precacheImage(
-          const AssetImage('assets/wencui/7.jpg'),
+          const AssetImage('assets/wencui/7.webp'),
           tester.element(find.byType(WencuiMapScreen)),
         ),
       );

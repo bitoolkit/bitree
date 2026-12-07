@@ -1,9 +1,10 @@
 import 'package:bitree/app/controller.dart';
 import 'package:bitree/app/settings_controller.dart';
 import 'package:bitree/app/ui/app_screen.dart';
-import 'package:bitree/l10n/app_localizations.dart';
 import 'package:bitree/l10n/formats.dart';
+import 'package:bitree/l10n/l10n.dart';
 import 'package:bitree/ui/theme.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +16,7 @@ Widget _app(AppController controller) => ListenableBuilder(
     theme: bitreeTheme(Brightness.light),
     locale: controller.settings.language.locale,
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: bitreeLocalizationsDelegates,
     home: AppScreen(controller: controller),
   ),
 );
@@ -72,4 +73,34 @@ void main() {
       expect(l10n.monthHeader(month), month);
     }
   });
+
+  test(
+    'Scoped delegates load Material, Cupertino, and Widgets localizations',
+    () async {
+      final materialDelegate = bitreeLocalizationsDelegates
+          .whereType<LocalizationsDelegate<MaterialLocalizations>>()
+          .single;
+      final cupertinoDelegate = bitreeLocalizationsDelegates
+          .whereType<LocalizationsDelegate<CupertinoLocalizations>>()
+          .single;
+      final widgetsDelegate = bitreeLocalizationsDelegates
+          .whereType<LocalizationsDelegate<WidgetsLocalizations>>()
+          .single;
+
+      final zhMaterial = await materialDelegate.load(const Locale('zh'));
+      final enMaterial = await materialDelegate.load(const Locale('en'));
+      final zhCupertino = await cupertinoDelegate.load(const Locale('zh'));
+      final enCupertino = await cupertinoDelegate.load(const Locale('en'));
+      final zhWidgets = await widgetsDelegate.load(const Locale('zh'));
+      final enWidgets = await widgetsDelegate.load(const Locale('en'));
+
+      expect(zhMaterial.okButtonLabel, '确定');
+      expect(zhMaterial.formatShortDate(DateTime(2026, 12, 7)), '2026年12月7日');
+      expect(enMaterial.okButtonLabel, 'OK');
+      expect(zhCupertino.todayLabel, '今天');
+      expect(enCupertino.todayLabel, 'Today');
+      expect(zhWidgets.copyButtonLabel, '复制');
+      expect(enWidgets.copyButtonLabel, 'Copy');
+    },
+  );
 }

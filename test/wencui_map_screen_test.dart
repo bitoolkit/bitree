@@ -25,7 +25,7 @@ Finder _floor(int floor) => find.byWidgetPredicate(
   (widget) =>
       widget is Image &&
       widget.image is AssetImage &&
-      (widget.image as AssetImage).assetName == 'assets/wencui/$floor.jpg',
+      (widget.image as AssetImage).assetName == 'assets/wencui/$floor.webp',
 );
 
 Future<void> _open(
@@ -61,7 +61,7 @@ Future<void> _open(
   );
   await tester.runAsync(
     () => precacheImage(
-      AssetImage('assets/wencui/${WencuiPlace.parse(room)?.floor ?? 1}.jpg'),
+      AssetImage('assets/wencui/${WencuiPlace.parse(room)?.floor ?? 1}.webp'),
       tester.element(find.byType(WencuiMapScreen)),
     ),
   );
@@ -325,7 +325,7 @@ void main() {
     await tester.pump();
     await tester.runAsync(
       () => precacheImage(
-        const AssetImage('assets/wencui/7.jpg'),
+        const AssetImage('assets/wencui/7.webp'),
         tester.element(find.byType(Navigator).first),
       ),
     );

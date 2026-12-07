@@ -22,6 +22,7 @@ def build_flutter(target, flags, *arguments):
         "flutter",
         "build",
         target,
+        "--obfuscate",
         f"--split-debug-info=build/symbols/{target}",
         *arguments,
         *flags,

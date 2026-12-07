@@ -35,6 +35,7 @@ android {
 
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        resourceConfigurations += listOf("zh", "en")
     }
 
     signingConfigs {
@@ -48,8 +49,25 @@ android {
         }
     }
 
+    packaging {
+        resources {
+            excludes += listOf(
+                "META-INF/androidx/**",
+                "META-INF/*.version",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/com/android/build/gradle/app-metadata.properties",
+                "META-INF/version-control-info.textproto",
+                "kotlin/**",
+                "DebugProbesKt.bin",
+            )
+        }
+    }
+
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
             val releaseSigning = signingConfigs.findByName("release")
             signingConfig = releaseSigning ?: signingConfigs.getByName("debug")
 

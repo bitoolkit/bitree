@@ -34,7 +34,7 @@
 学校的[服务说明](https://mingde.bit.edu.cn/zczd/13e48c6a491145c08291fe9ce77b89d2.htm)
 也列出了“i北理 → 校园服务 → 文萃导航”的入口。
 
-`assets/wencui/1.jpg` 至 `10.jpg` 是学校导航平台的楼层图，
+`assets/wencui/1.webp` 至 `10.webp` 是学校导航平台的楼层图，
 从[公开存档](https://github.com/Zebedee2021/BIT-Nav-2026/tree/main/wencui)取得。
 原图链接记录在该存档的 `data/archive/floorplans/floorplan_urls.json`。
 未使用该项目的代码、示范房间数据或导航图。
