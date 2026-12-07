@@ -42,6 +42,26 @@ class SystemPalette {
   ];
   final Map<String, List<Color>> _families;
 
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! SystemPalette) return false;
+    for (final name in _names) {
+      final a = _families[name]!;
+      final b = other._families[name]!;
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] != b[i]) return false;
+      }
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    for (final name in _names) Object.hashAll(_families[name]!),
+  ]);
+
   static SystemPalette? fromPlatform(Object? value) {
     if (value is! Map) return null;
     final families = <String, List<Color>>{};

@@ -72,6 +72,18 @@ class _ScheduleMenuState extends State<ScheduleMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final app = widget.app;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        widget.controller,
+        if (app != null) app.sync,
+        if (app != null) app.agenda,
+      ]),
+      builder: (context, _) => _buildMenu(context),
+    );
+  }
+
+  Widget _buildMenu(BuildContext context) {
     final l10n = context.l10n;
     final schedule = widget.controller.schedule;
     final enabled = !widget.controller.busy;

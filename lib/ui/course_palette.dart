@@ -85,12 +85,18 @@ class CoursePalette {
     'nord_dark',
   ];
 
-  static Future<Map<String, CoursePalette>> loadBuiltins() async => {
-    for (final id in builtinIds)
-      id: CoursePalette.parse(
+  static Future<CoursePalette> loadBuiltin(String id) async =>
+      CoursePalette.parse(
         await rootBundle.loadString('assets/palettes/$id.json'),
-      ),
-  };
+      );
+
+  static Future<Map<String, CoursePalette>> loadBuiltins() async {
+    final entries = await Future.wait([
+      for (final id in builtinIds)
+        loadBuiltin(id).then((palette) => MapEntry(id, palette)),
+    ]);
+    return Map.fromEntries(entries);
+  }
 
   final String name;
   final Brightness brightness;

@@ -31,12 +31,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      controller,
-      controller.timetable,
-      controller.agenda,
-      controller.school,
-    ]),
+    listenable: Listenable.merge([controller.timetable, controller.agenda]),
     builder: (context, _) => _build(context),
   );
 
@@ -104,7 +99,9 @@ class HomeScreen extends StatelessWidget {
                           color: scheme.surfaceContainerLow,
                           borderRadius: AppCorners.control,
                           border: Border.all(
-                            color: scheme.outlineVariant.withValues(alpha: 0.75),
+                            color: scheme.outlineVariant.withValues(
+                              alpha: 0.75,
+                            ),
                           ),
                         ),
                         child: Row(
@@ -114,8 +111,8 @@ class HomeScreen extends StatelessWidget {
                               icon: Icons.chevron_left_rounded,
                               onPressed: canPrev
                                   ? () => controller.timetable.selectWeek(
-                                        weeks[weekIdx - 1],
-                                      )
+                                      weeks[weekIdx - 1],
+                                    )
                                   : null,
                             ),
                             if (currentWeek != null)
@@ -133,8 +130,8 @@ class HomeScreen extends StatelessWidget {
                                       controller.timetable.week == currentWeek
                                       ? null
                                       : () => controller.timetable.selectWeek(
-                                            currentWeek,
-                                          ),
+                                          currentWeek,
+                                        ),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 10,
@@ -160,8 +157,8 @@ class HomeScreen extends StatelessWidget {
                               icon: Icons.chevron_right_rounded,
                               onPressed: canNext
                                   ? () => controller.timetable.selectWeek(
-                                        weeks[weekIdx + 1],
-                                      )
+                                      weeks[weekIdx + 1],
+                                    )
                                   : null,
                             ),
                           ],
@@ -205,8 +202,6 @@ class HomeScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!controller.ready)
-                const LinearProgressIndicator(minHeight: 3),
               Expanded(
                 child: schedule == null
                     ? Center(
@@ -259,6 +254,13 @@ class HomeScreen extends StatelessWidget {
                 ),
             ],
           ),
+          if (!controller.timetable.ready)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: LinearProgressIndicator(minHeight: 3),
+            ),
           if (showFloatingReminder)
             Align(
               alignment: Alignment.bottomCenter,

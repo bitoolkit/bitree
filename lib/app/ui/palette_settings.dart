@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -22,6 +23,12 @@ class PaletteSettings extends StatefulWidget {
 
 class _PaletteSettingsState extends State<PaletteSettings> {
   bool _importing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.settings.loadCoursePalettes());
+  }
 
   Future<void> _import() async {
     final l10n = context.l10n;

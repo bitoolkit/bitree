@@ -68,23 +68,40 @@ class AppController extends ChangeNotifier {
   final AcademicController academics;
   late final MoocController mooc;
   late final SyncController sync;
+  Future<void>? _firstFrameLoad;
+  Future<void>? _fullLoad;
   bool _ready = false;
+  bool _disposed = false;
 
   bool get ready => _ready;
 
-  Future<void> initialize() async {
-    await timetable.load();
-    await settings.initialize();
-    await school.loadAccount();
-    await agenda.load();
-    await mooc.load();
-    await academics.load(school.username);
+  /// Loads only the local state needed to paint the first frame with final
+  /// theme, locale, schedule, and agenda data.
+  Future<void> prepareFirstFrame() => _firstFrameLoad ??= Future.wait<void>([
+    timetable.load(),
+    agenda.load(),
+    settings.initialize(),
+  ]);
+
+  Future<void> initialize() => _fullLoad ??= _initialize();
+
+  Future<void> _initialize() async {
+    await prepareFirstFrame();
+    if (_disposed) return;
+    await Future.wait<void>([
+      school.loadAccount().then((_) => academics.load(school.username)),
+      mooc.load(),
+      settings.loadCoursePalettes(),
+      settings.syncWidgetPalettes(),
+    ]);
+    if (_disposed) return;
     _ready = true;
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     settings.deadlineCutoff.removeListener(_updateDeadlineCutoff);
     settings.dispose();
     sync.dispose();

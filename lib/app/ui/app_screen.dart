@@ -41,6 +41,7 @@ class AppScreen extends StatefulWidget {
 
 class _AppScreenState extends State<AppScreen> {
   int _tab = 0;
+  final Set<int> _visitedTabs = {0};
   bool _checkingUpdates = false;
   bool _started = false;
   late final StreamSubscription<String> _errors;
@@ -76,6 +77,14 @@ class _AppScreenState extends State<AppScreen> {
     super.dispose();
   }
 
+  void _selectTab(int value) {
+    if (_tab == value) return;
+    setState(() {
+      _tab = value;
+      _visitedTabs.add(value);
+    });
+  }
+
   Future<void> _checkUpdates({bool silent = false}) async {
     if (_checkingUpdates) return;
     setState(() => _checkingUpdates = true);
@@ -108,17 +117,26 @@ class _AppScreenState extends State<AppScreen> {
               now: now,
               active: _tab == 0,
             ),
-            CalendarScreen(
-              controller: widget.controller,
-              now: now,
-              active: _tab == 1,
-            ),
-            ToolsScreen(controller: widget.controller),
-            SettingsScreen(
-              controller: widget.controller,
-              checkingForUpdates: _checkingUpdates,
-              onCheckForUpdates: () => _checkUpdates(),
-            ),
+            if (_visitedTabs.contains(1))
+              CalendarScreen(
+                controller: widget.controller,
+                now: now,
+                active: _tab == 1,
+              )
+            else
+              const SizedBox.shrink(),
+            if (_visitedTabs.contains(2))
+              ToolsScreen(controller: widget.controller)
+            else
+              const SizedBox.shrink(),
+            if (_visitedTabs.contains(3))
+              SettingsScreen(
+                controller: widget.controller,
+                checkingForUpdates: _checkingUpdates,
+                onCheckForUpdates: () => _checkUpdates(),
+              )
+            else
+              const SizedBox.shrink(),
           ],
         ),
         ListenableBuilder(
@@ -141,7 +159,7 @@ class _AppScreenState extends State<AppScreen> {
     return PopScope(
       canPop: _tab == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _tab != 0) setState(() => _tab = 0);
+        if (!didPop && _tab != 0) _selectTab(0);
       },
       child: Scaffold(
         body: useSidebar
@@ -151,7 +169,7 @@ class _AppScreenState extends State<AppScreen> {
                     controller: widget.controller,
                     now: now,
                     selectedIndex: _tab,
-                    onSelect: (value) => setState(() => _tab = value),
+                    onSelect: _selectTab,
                   ),
                   Expanded(child: body),
                 ],
@@ -176,8 +194,7 @@ class _AppScreenState extends State<AppScreen> {
                       backgroundColor: Colors.transparent,
                       labelType: NavigationRailLabelType.all,
                       selectedIndex: _tab,
-                      onDestinationSelected: (value) =>
-                          setState(() => _tab = value),
+                      onDestinationSelected: _selectTab,
                       leading: Padding(
                         padding: const EdgeInsets.only(top: 10, bottom: 16),
                         child: ClipRRect(
@@ -245,10 +262,11 @@ class _AppScreenState extends State<AppScreen> {
                         surfaceTintColor: Colors.transparent,
                         elevation: 0,
                         selectedIndex: _tab,
-                        onDestinationSelected: (value) =>
-                            setState(() => _tab = value),
+                        onDestinationSelected: _selectTab,
                         destinations: [
-                          for (final (i, dest) in _navDestinations(l10n).indexed)
+                          for (final (i, dest) in _navDestinations(
+                            l10n,
+                          ).indexed)
                             NavigationDestination(
                               icon: i == 1
                                   ? _AgendaNavigationIcon(
@@ -304,10 +322,7 @@ class _DesktopSidebar extends StatelessWidget {
       final schedule = controller.timetable.schedule;
       final todayCourses = schedule == null
           ? const []
-          : schedule.coursesAt(
-              schedule.weekAt(now),
-              weekday: now.weekday,
-            );
+          : schedule.coursesAt(schedule.weekAt(now), weekday: now.weekday);
       final navItems = [
         for (final (i, dest) in _navDestinations(l10n).indexed)
           (
@@ -321,7 +336,9 @@ class _DesktopSidebar extends StatelessWidget {
       return Container(
         width: 196,
         decoration: BoxDecoration(
-          color: dark ? scheme.surfaceContainerLowest : scheme.surfaceContainerLow,
+          color: dark
+              ? scheme.surfaceContainerLowest
+              : scheme.surfaceContainerLow,
           border: Border(
             right: BorderSide(
               color: scheme.outlineVariant.withValues(alpha: 0.72),
@@ -505,7 +522,9 @@ class _SidebarNavTile extends StatelessWidget {
         borderRadius: AppCorners.control,
         side: selected
             ? BorderSide(
-                color: scheme.outlineVariant.withValues(alpha: dark ? 0.45 : 0.7),
+                color: scheme.outlineVariant.withValues(
+                  alpha: dark ? 0.45 : 0.7,
+                ),
               )
             : BorderSide.none,
       ),
@@ -530,13 +549,18 @@ class _SidebarNavTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                    color: selected
+                        ? scheme.onSurface
+                        : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
               if (badgeCount > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 1.5,
+                  ),
                   decoration: BoxDecoration(
                     color: selected
                         ? scheme.primaryContainer

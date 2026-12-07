@@ -31,13 +31,13 @@ class AppSettingsController extends ChangeNotifier {
     SystemPaletteSource? systemPaletteSource,
     Future<Map<String, CoursePalette>> Function()? coursePaletteLoader,
   }) : _systemPaletteSource = systemPaletteSource ?? SystemPaletteSource(),
-       _coursePaletteLoader =
-           coursePaletteLoader ?? CoursePalette.loadBuiltins {
+       _customCoursePaletteLoader = coursePaletteLoader {
     _systemPaletteSource.watch(_refreshSystemPalette);
   }
 
   final SharedPreferencesAsync _preferences;
-  final Future<Map<String, CoursePalette>> Function() _coursePaletteLoader;
+  final Future<Map<String, CoursePalette>> Function()?
+  _customCoursePaletteLoader;
   final Map<String, CoursePalette> _palettes = {};
   final Map<Brightness, String?> _paletteSelections = {};
   final _paletteWrites = SerialQueue();
@@ -51,11 +51,14 @@ class AppSettingsController extends ChangeNotifier {
   final agendaEventInfoBar = ValueNotifier(true);
   final agendaLaneCompaction = ValueNotifier(true);
 
+  Future<void>? _selectedPaletteLoad;
   Future<void>? _paletteSettingsLoad;
+  bool _allBuiltinsLoaded = false;
   SystemPalette? _systemPalette;
   ThemeMode _themeMode = ThemeMode.system;
   AppLanguage _language = AppLanguage.system;
   bool _themeChosen = false;
+  bool _languageChosen = false;
   bool _agendaViewChosen = false;
   bool _timetableHeightChosen = false;
   bool _deadlineCutoffChosen = false;
@@ -78,8 +81,14 @@ class AppSettingsController extends ChangeNotifier {
       _globalUseSystemPalette ? _systemPalette : null;
 
   Map<String, CoursePalette> palettesFor(Brightness brightness) => {
+    for (final id in CoursePalette.builtinIds)
+      if (_palettes[id] case final palette?
+          when palette.brightness == brightness)
+        id: palette,
     for (final entry in _palettes.entries)
-      if (entry.value.brightness == brightness) entry.key: entry.value,
+      if (!CoursePalette.builtinIds.contains(entry.key) &&
+          entry.value.brightness == brightness)
+        entry.key: entry.value,
   };
 
   Map<String, CoursePalette> get customPalettes => {
@@ -93,9 +102,26 @@ class AppSettingsController extends ChangeNotifier {
       _palettes[paletteIdFor(brightness)];
 
   Future<void> initialize() async {
+    await Future.wait<void>([
+      _loadTheme(),
+      _loadLanguage(),
+      _loadSelectedCoursePalettes(),
+      _loadWidgetUseSystemPalette(),
+      _loadGlobalUseSystemPalette(),
+      _loadAgendaViewMode(),
+      _loadTimetableHeightMode(),
+      _loadDeadlineCutoff(),
+      _loadAgendaLayoutDays(),
+      _loadAgendaEventInfoBar(),
+      _loadAgendaLaneCompaction(),
+    ]);
+    _notify();
+  }
+
+  Future<void> _loadTheme() async {
     try {
       final theme = await _preferences.getString('theme');
-      if (!_themeChosen) {
+      if (!_themeChosen && !_disposed) {
         _themeMode =
             ThemeMode.values
                 .where((value) => value.name == theme)
@@ -105,35 +131,50 @@ class AppSettingsController extends ChangeNotifier {
     } on Exception catch (failure, stack) {
       AppDiagnostics.instance.error('读取外观设置', failure, stack);
     }
+  }
+
+  Future<void> _loadLanguage() async {
     try {
       final language = await _preferences.getString('language');
-      _language =
-          AppLanguage.values
-              .where((value) => value.name == language)
-              .firstOrNull ??
-          AppLanguage.system;
+      if (!_languageChosen && !_disposed) {
+        _language =
+            AppLanguage.values
+                .where((value) => value.name == language)
+                .firstOrNull ??
+            AppLanguage.system;
+      }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取语言设置', failure, stack);
     }
-    await loadCoursePalettes();
+  }
+
+  Future<void> _loadWidgetUseSystemPalette() async {
     try {
-      _widgetUseSystemPalette =
+      final enabled =
           await _preferences.getBool('widgetUseSystemPalette') ?? false;
+      if (!_disposed) _widgetUseSystemPalette = enabled;
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取小组件调色板设置', failure, stack);
     }
+  }
+
+  Future<void> _loadGlobalUseSystemPalette() async {
     try {
       final enabled =
           await _preferences.getBool('globalUseSystemPalette') ?? false;
-      if (!_globalPaletteChosen) _globalUseSystemPalette = enabled;
+      if (!_globalPaletteChosen && !_disposed) {
+        _globalUseSystemPalette = enabled;
+      }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取全局调色板设置', failure, stack);
     }
-    await _refreshSystemPalette();
-    await _syncWidgetPalettes();
+    await _refreshSystemPalette(notify: false);
+  }
+
+  Future<void> _loadAgendaViewMode() async {
     try {
       final savedView = await _preferences.getString('agendaViewMode');
-      if (!_agendaViewChosen) {
+      if (!_agendaViewChosen && !_disposed) {
         agendaViewMode.value =
             AgendaViewMode.values
                 .where((mode) => mode.name == savedView)
@@ -143,6 +184,9 @@ class AppSettingsController extends ChangeNotifier {
     } on Exception catch (failure, stack) {
       AppDiagnostics.instance.error('读取日程视图设置', failure, stack);
     }
+  }
+
+  Future<void> _loadTimetableHeightMode() async {
     try {
       final savedHeight = await _preferences.getString('timetableHeightMode');
       if (!_timetableHeightChosen && !_disposed) {
@@ -155,6 +199,9 @@ class AppSettingsController extends ChangeNotifier {
     } on Exception catch (failure, stack) {
       AppDiagnostics.instance.error('读取课表高度设置', failure, stack);
     }
+  }
+
+  Future<void> _loadDeadlineCutoff() async {
     try {
       final savedCutoff = await _preferences.getString('deadlineCutoff');
       if (!_deadlineCutoffChosen && !_disposed && savedCutoff != null) {
@@ -163,11 +210,13 @@ class AppSettingsController extends ChangeNotifier {
           throw const FormatException('DDL 伪提前设置格式不正确');
         }
         deadlineCutoff.value = DeadlineCutoffWindow.fromJson(decoded);
-        _notify();
       }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取 DDL 伪提前设置', failure, stack);
     }
+  }
+
+  Future<void> _loadAgendaLayoutDays() async {
     try {
       final saved = await _preferences.getString('agendaLayoutDays');
       if (!_agendaLayoutDaysChosen && !_disposed && saved != null) {
@@ -181,11 +230,13 @@ class AppSettingsController extends ChangeNotifier {
           );
         }
         agendaLayoutDays.value = days;
-        _notify();
       }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取 DDL 排版宽度', failure, stack);
     }
+  }
+
+  Future<void> _loadAgendaEventInfoBar() async {
     try {
       final saved = await _preferences.getString('agendaEventInfoBar');
       if (!_agendaEventInfoBarChosen && !_disposed && saved != null) {
@@ -193,11 +244,13 @@ class AppSettingsController extends ChangeNotifier {
           throw const FormatException('日程信息栏设置必须是布尔值');
         }
         agendaEventInfoBar.value = saved == 'true';
-        _notify();
       }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取日程信息栏设置', failure, stack);
     }
+  }
+
+  Future<void> _loadAgendaLaneCompaction() async {
     try {
       final saved = await _preferences.getString('agendaLaneCompaction');
       if (!_agendaLaneCompactionChosen && !_disposed && saved != null) {
@@ -205,7 +258,6 @@ class AppSettingsController extends ChangeNotifier {
           throw const FormatException('泳道折叠设置必须是布尔值');
         }
         agendaLaneCompaction.value = saved == 'true';
-        _notify();
       }
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取泳道折叠设置', failure, stack);
@@ -220,6 +272,7 @@ class AppSettingsController extends ChangeNotifier {
   }
 
   Future<void> setLanguage(AppLanguage value) async {
+    _languageChosen = true;
     try {
       await _preferences.setString('language', value.name);
       _language = value;
@@ -235,23 +288,33 @@ class AppSettingsController extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> loadCoursePalettes() =>
-      _paletteSettingsLoad ??= _loadCoursePalettes();
+  Future<void> _loadSelectedCoursePalettes() =>
+      _selectedPaletteLoad ??= _doLoadSelectedCoursePalettes();
 
-  Future<void> _loadCoursePalettes() async {
+  Future<void> _doLoadSelectedCoursePalettes() async {
     try {
-      _palettes.addAll(await _coursePaletteLoader());
+      if (_customCoursePaletteLoader case final loader?) {
+        _palettes.addAll(await loader());
+        _allBuiltinsLoaded = true;
+      }
       final saved = await _preferences.getString('coursePalettes');
       if (saved == null) {
         // Preserve choices made before JSON palettes were introduced.
         final legacy = await _preferences.getString('darkCoursePalette');
-        if (_palettes.containsKey(legacy)) {
-          _paletteSelections[Brightness.dark] = legacy;
-          try {
-            await _saveCoursePalettes(_palettes, _paletteSelections);
-            await _preferences.remove('darkCoursePalette');
-          } catch (failure, stack) {
-            AppDiagnostics.instance.report('迁移调色板设置', failure, stack);
+        if (legacy != null) {
+          if (_customCoursePaletteLoader == null &&
+              CoursePalette.builtinIds.contains(legacy) &&
+              !_palettes.containsKey(legacy)) {
+            _palettes[legacy] = await CoursePalette.loadBuiltin(legacy);
+          }
+          if (_palettes.containsKey(legacy)) {
+            _paletteSelections[Brightness.dark] = legacy;
+            try {
+              await _saveCoursePalettes(_palettes, _paletteSelections);
+              await _preferences.remove('darkCoursePalette');
+            } catch (failure, stack) {
+              AppDiagnostics.instance.report('迁移调色板设置', failure, stack);
+            }
           }
         }
       } else {
@@ -265,6 +328,23 @@ class AppSettingsController extends ChangeNotifier {
             AppDiagnostics.instance.report('读取自定义配色', failure, stack);
           }
         }
+        if (_customCoursePaletteLoader == null) {
+          final needed = <String>{
+            for (final brightness in Brightness.values)
+              if (json[brightness.name] case final String id
+                  when CoursePalette.builtinIds.contains(id) &&
+                      !_palettes.containsKey(id))
+                id,
+          };
+          if (needed.isNotEmpty) {
+            final loaded = await Future.wait([
+              for (final id in needed)
+                CoursePalette.loadBuiltin(id)
+                    .then((palette) => MapEntry(id, palette)),
+            ]);
+            _palettes.addEntries(loaded);
+          }
+        }
         for (final brightness in Brightness.values) {
           final id = json[brightness.name];
           if (id is String && _palettes[id]?.brightness == brightness) {
@@ -272,7 +352,9 @@ class AppSettingsController extends ChangeNotifier {
           }
         }
         try {
-          await _preferences.remove('darkCoursePalette');
+          if (await _preferences.getString('darkCoursePalette') != null) {
+            await _preferences.remove('darkCoursePalette');
+          }
         } catch (failure, stack) {
           AppDiagnostics.instance.report('清理旧调色板设置', failure, stack);
         }
@@ -280,7 +362,36 @@ class AppSettingsController extends ChangeNotifier {
     } catch (failure, stack) {
       AppDiagnostics.instance.report('读取调色板设置', failure, stack);
     }
-    _notify();
+  }
+
+  Future<void> loadCoursePalettes() =>
+      _paletteSettingsLoad ??= _loadAllCoursePalettes();
+
+  Future<void> _loadAllCoursePalettes() async {
+    await _loadSelectedCoursePalettes();
+    if (_allBuiltinsLoaded || _disposed) return;
+    try {
+      final missing = [
+        for (final id in CoursePalette.builtinIds)
+          if (!_palettes.containsKey(id)) id,
+      ];
+      if (missing.isEmpty) {
+        _allBuiltinsLoaded = true;
+        return;
+      }
+      final loaded = await Future.wait([
+        for (final id in missing)
+          CoursePalette.loadBuiltin(id)
+              .then((palette) => MapEntry(id, palette)),
+      ]);
+      if (_disposed) return;
+      _palettes.addEntries(loaded);
+      _allBuiltinsLoaded = true;
+      _notify();
+    } catch (failure, stack) {
+      _paletteSettingsLoad = null;
+      AppDiagnostics.instance.report('读取调色板设置', failure, stack);
+    }
   }
 
   Future<void> _saveCoursePalettes(
@@ -298,6 +409,8 @@ class AppSettingsController extends ChangeNotifier {
       },
     }),
   );
+
+  Future<void> syncWidgetPalettes() => _syncWidgetPalettes();
 
   Future<void> _syncWidgetPalettes() => updateDesktopWidget(
     lightCourseColors: paletteFor(Brightness.light)?.widgetColors ?? {},
@@ -392,14 +505,15 @@ class AppSettingsController extends ChangeNotifier {
     await Future.wait<void>([refresh, write]);
   }
 
-  Future<void> _refreshSystemPalette() async {
+  Future<void> _refreshSystemPalette({bool notify = true}) async {
     if (_disposed || !_globalUseSystemPalette) return;
     final request = ++_paletteRequest;
     try {
       final palette = await _systemPaletteSource.load();
       if (_disposed || request != _paletteRequest) return;
+      if (_systemPalette == palette) return;
       _systemPalette = palette;
-      _notify();
+      if (notify) _notify();
     } catch (failure, stack) {
       // Keep the last working palette, or the original app theme on first load.
       AppDiagnostics.instance.report('读取系统调色板', failure, stack);
