@@ -6,6 +6,15 @@ import '../schedule/selection.dart';
 import 'model.dart';
 
 const _physicsLabPrefix = 'physics-lab:';
+final _trailingLabCourseSuffix = RegExp(
+  r'\s+(?:大物(?:实验)?|大学物理实验|物理实验|实验课程)(?:\s*[A-Za-z0-9()（）ⅠⅡⅢ上中下]+)?$',
+);
+
+String _physicsLabCourseLabel(String rawName) {
+  final trimmed = rawName.trim();
+  final stripped = trimmed.replaceFirst(_trailingLabCourseSuffix, '').trim();
+  return stripped.isEmpty ? trimmed : stripped;
+}
 
 /// This is a local generator, not a learning-platform source. Automatic entries
 /// start with local=false so later updates can refresh them; the editor marks
@@ -23,7 +32,7 @@ List<AgendaEntry> physicsLabDeadlines(SemesterSchedule schedule) {
         !course.room.contains('实验')) {
       continue;
     }
-    final name = course.name.trim().split(RegExp(r'\s+')).first;
+    final name = _physicsLabCourseLabel(course.name);
     for (final week in course.weeks) {
       if (week < schedule.firstWeek || week > schedule.lastWeek) {
         continue;

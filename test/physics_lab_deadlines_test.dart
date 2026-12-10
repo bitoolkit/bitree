@@ -15,7 +15,7 @@ SemesterSchedule _schedule() => SemesterSchedule(
   courses: [
     Course(
       id: 'physics-lab-course',
-      name: '干涉 实验课程',
+      name: '弗兰克 赫兹实验 大物2',
       room: '物理实验中心201',
       weekday: 2,
       startSection: 1,
@@ -110,11 +110,76 @@ void main() {
     final l10n = AppLocalizationsEn();
     final entries = physicsLabDeadlines(_schedule());
 
-    expect(entries.first.title, '干涉');
-    expect(localizedAgendaTitle(l10n, entries.first), 'Pre-lab report 干涉');
+    expect(entries.first.title, '弗兰克 赫兹实验');
+    expect(
+      localizedAgendaTitle(l10n, entries.first),
+      'Pre-lab report 弗兰克 赫兹实验',
+    );
     expect(
       localizedAgendaNotes(l10n, entries.first),
       'Generated from the Fall 2026–2027 schedule\nClass: 2026-10-27 08:00–09:35',
     );
+  });
+
+  test('Strips trailing physics lab course suffixes without splitting experiment names', () {
+    final schedule = SemesterSchedule(
+      term: '2026-2027-1',
+      firstMonday: DateTime.utc(2026, 10, 26),
+      firstWeek: 1,
+      lastWeek: 1,
+      courses: [
+        Course(
+          id: 'c1',
+          name: '弗兰克 赫兹实验 大物2',
+          room: '物理实验中心201',
+          weekday: 1,
+          startSection: 1,
+          endSection: 2,
+          weeks: [1],
+        ),
+        Course(
+          id: 'c2',
+          name: '干涉 实验课程',
+          room: '物理实验中心202',
+          weekday: 2,
+          startSection: 1,
+          endSection: 2,
+          weeks: [1],
+        ),
+        Course(
+          id: 'c3',
+          name: '分光计的调节与使用 大学物理实验 B',
+          room: '物理实验中心203',
+          weekday: 3,
+          startSection: 1,
+          endSection: 2,
+          weeks: [1],
+        ),
+        Course(
+          id: 'c4',
+          name: '大物实验',
+          room: '物理实验中心204',
+          weekday: 4,
+          startSection: 1,
+          endSection: 2,
+          weeks: [1],
+        ),
+        Course(
+          id: 'c5',
+          name: '弗兰克 赫兹实验',
+          room: '物理实验中心205',
+          weekday: 5,
+          startSection: 1,
+          endSection: 2,
+          weeks: [1],
+        ),
+      ],
+    );
+
+    final titles = physicsLabDeadlines(schedule)
+        .where((entry) => entry.id.contains('"preview"'))
+        .map((entry) => entry.title)
+        .toList();
+    expect(titles, ['弗兰克 赫兹实验', '干涉', '分光计的调节与使用', '大物实验', '弗兰克 赫兹实验']);
   });
 }

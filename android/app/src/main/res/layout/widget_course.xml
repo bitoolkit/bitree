@@ -25,7 +25,7 @@
             android:textSize="13sp"
             android:textStyle="bold"
             android:includeFontPadding="false"
-            android:maxLines="1"
+            android:maxLines="2"
             android:ellipsize="end" />
         <TextView
             android:id="@+id/widget_course_details"

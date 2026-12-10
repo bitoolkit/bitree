@@ -116,6 +116,45 @@ class WidgetAgendaTest {
         assertTrue(content.nextUpdate > now)
     }
 
+
+    @Test
+    fun formatsPhysicsLabDeadlinesWithReportKindWithoutRedundantDdlPrefix() {
+        val report = deadline("弗兰克 赫兹实验").put(
+            "details",
+            JSONObject()
+                .put("type", "physicsLab")
+                .put("kind", "report")
+                .put("courseLabel", "弗兰克 赫兹实验")
+                .put("classStartsAt", "2026-12-04T08:00:00.000Z")
+                .put("classEndsAt", "2026-12-04T09:35:00.000Z"),
+        )
+        val preview = deadline("弗兰克 赫兹实验").put(
+            "id",
+            "preview",
+        ).put(
+            "details",
+            JSONObject()
+                .put("type", "physicsLab")
+                .put("kind", "preview")
+                .put("courseLabel", "弗兰克 赫兹实验")
+                .put("classStartsAt", "2026-12-10T08:00:00.000Z")
+                .put("classEndsAt", "2026-12-10T09:35:00.000Z"),
+        )
+        agendaFile.writeText(
+            JSONObject()
+                .put("schemaVersion", 2)
+                .put("entries", JSONArray().put(report).put(preview))
+                .toString(),
+        )
+
+        val content = readWidgetContent(context)
+
+        assertEquals(
+            listOf("实验报告 弗兰克 赫兹实验", "预习报告 弗兰克 赫兹实验"),
+            content.entries.map { it.titleLabel },
+        )
+    }
+
     private fun timed(title: String, kind: String): JSONObject = JSONObject()
         .put("id", title)
         .put("title", title)

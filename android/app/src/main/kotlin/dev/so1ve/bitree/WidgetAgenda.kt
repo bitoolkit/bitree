@@ -32,9 +32,8 @@ internal data class WidgetEntry(
     val endsAt: Long,
     val allDay: Boolean = false,
     val campus: String = "",
+    val titleLabel: String = if (kind == WidgetEntryKind.COURSE) title else "${kind.label} $title",
 ) {
-    val titleLabel: String
-        get() = if (kind == WidgetEntryKind.COURSE) title else "${kind.label} $title"
 
     val startTimeLabel: String
         get() = when {
@@ -174,13 +173,15 @@ private fun readAgendaEntries(context: Context): List<WidgetEntry> {
                 allDay -> dayStart(start).apply { add(Calendar.DATE, 1) }.timeInMillis
                 else -> start
             }
+            val (title, titleLabel) = agendaTitle(row, kind)
             WidgetEntry(
-                title = row.getString("title"),
+                title = title,
                 kind = kind,
                 location = row.getString("location"),
                 startsAt = start,
                 endsAt = end,
                 allDay = allDay,
+                titleLabel = titleLabel,
             )
         }
 }
@@ -201,3 +202,29 @@ private fun dateFormatter(pattern: String) = SimpleDateFormat(pattern, Locale.RO
 }
 
 private fun clockTime(timestamp: Long): String = dateFormatter("HH:mm").format(Date(timestamp))
+
+private fun agendaTitle(row: JSONObject, kind: WidgetEntryKind): Pair<String, String> {
+    val rawTitle = row.getString("title")
+    val details = row.optJSONObject("details")
+    when (details?.optString("type")) {
+        "physicsLab" -> {
+            val label = details.optString("courseLabel").ifBlank { rawTitle }
+            val prefix = when (details.optString("kind")) {
+                "preview" -> "预习报告"
+                "report" -> "实验报告"
+                else -> null
+            }
+            if (prefix != null) {
+                val formatted = "$prefix $label"
+                return formatted to formatted
+            }
+        }
+        "mooc" -> {
+            if (details.optString("kind") == "peerReview") {
+                val formatted = "$rawTitle 互评"
+                return formatted to "${kind.label} $formatted"
+            }
+        }
+    }
+    return rawTitle to "${kind.label} $rawTitle"
+}
