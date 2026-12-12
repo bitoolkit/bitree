@@ -397,17 +397,8 @@ class _CampusCardScreenState extends State<CampusCardScreen>
             ),
           ),
         ),
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            l10n.campusCardSecurityNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              height: 1.45,
-            ),
-          ),
-        ),
+        const SizedBox(height: 20),
+        _buildDisclaimer(context),
       ],
     );
   }
@@ -579,7 +570,38 @@ class _CampusCardScreenState extends State<CampusCardScreen>
             ),
           ),
         ],
+        const SizedBox(height: 24),
+        _buildDisclaimer(context),
       ],
+    );
+  }
+
+  Widget _buildDisclaimer(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.campusCardDisclaimerTitle,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.campusCardDisclaimerBody,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -726,7 +748,7 @@ class _CampusCardScreenState extends State<CampusCardScreen>
     if (code != null && remaining != null) {
       final text = expired
           ? l10n.campusCardExpired
-          : '${l10n.campusCardAutoRefreshIn(remaining.inSeconds)} · ${l10n.campusCardTapToRefresh}';
+          : l10n.campusCardAutoRefreshIn(remaining.inSeconds);
       return Text(
         text,
         textAlign: TextAlign.center,

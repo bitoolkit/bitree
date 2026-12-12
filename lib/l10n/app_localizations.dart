@@ -4845,14 +4845,8 @@ abstract class AppLocalizations {
   /// No description provided for @campusCardAutoRefreshIn.
   ///
   /// In en, this message translates to:
-  /// **'Auto-refreshes in {seconds}s'**
+  /// **'Auto-refreshes in {seconds}s, tap code to refresh'**
   String campusCardAutoRefreshIn(int seconds);
-
-  /// No description provided for @campusCardTapToRefresh.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap code to refresh'**
-  String get campusCardTapToRefresh;
 
   /// No description provided for @campusCardExpired.
   ///
@@ -4920,11 +4914,17 @@ abstract class AppLocalizations {
   /// **'Verifying…'**
   String get campusCardVerifying;
 
-  /// No description provided for @campusCardSecurityNote.
+  /// No description provided for @campusCardDisclaimerTitle.
   ///
   /// In en, this message translates to:
-  /// **'This link acts as your campus card credential. It stays in local secure storage and connects directly to the school server. Do not share it.'**
-  String get campusCardSecurityNote;
+  /// **'Disclaimer'**
+  String get campusCardDisclaimerTitle;
+
+  /// No description provided for @campusCardDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is an unofficial third-party tool not affiliated with Beijing Institute of Technology or DingTalk. Your link acts as your campus card credential, stays in local secure storage, and connects directly to the school server. Do not share it; you are responsible for any loss or disruption from link disclosure, school system changes, or misuse.'**
+  String get campusCardDisclaimerBody;
 
   /// No description provided for @campusCardChangeLink.
   ///
@@ -4977,7 +4977,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusCardPinUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'Your launcher does not support pinning. Long-press the BITree icon and drag “Pay code” to the home screen.'**
+  /// **'Your launcher does not support pinning. Long-press the BITree icon and drag “BIT Card” to the home screen.'**
   String get campusCardPinUnsupported;
 
   /// No description provided for @campusCardAddTile.
@@ -4989,7 +4989,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusCardTileAdded.
   ///
   /// In en, this message translates to:
-  /// **'Added “Pay code” Quick Settings tile'**
+  /// **'Added “BIT Card” Quick Settings tile'**
   String get campusCardTileAdded;
 
   /// No description provided for @campusCardTileAlreadyAdded.
@@ -5001,7 +5001,7 @@ abstract class AppLocalizations {
   /// No description provided for @campusCardTileManualHint.
   ///
   /// In en, this message translates to:
-  /// **'Pull down Quick Settings, edit tiles, and add “Pay code”.'**
+  /// **'Pull down Quick Settings, edit tiles, and add “BIT Card”.'**
   String get campusCardTileManualHint;
 
   /// No description provided for @campusCardQrSemantics.

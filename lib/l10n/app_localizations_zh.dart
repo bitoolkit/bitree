@@ -2697,11 +2697,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String campusCardAutoRefreshIn(int seconds) {
-    return '$seconds 秒后自动刷新';
+    return '$seconds 秒后自动刷新，点击二维码刷新';
   }
-
-  @override
-  String get campusCardTapToRefresh => '点击二维码刷新';
 
   @override
   String get campusCardExpired => '付款码已过期，请刷新';
@@ -2738,8 +2735,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get campusCardVerifying => '验证中…';
 
   @override
-  String get campusCardSecurityNote =>
-      '链接相当于你的一卡通凭证，仅保存在本机安全存储中，直连学校一卡通服务器，请勿分享给他人。';
+  String get campusCardDisclaimerTitle => '免责声明';
+
+  @override
+  String get campusCardDisclaimerBody =>
+      '本功能为个人制作的第三方工具，与北京理工大学、钉钉均无关联。链接相当于你的一卡通凭证，仅保存在本机安全存储中并直连学校一卡通服务器，请勿分享给他人；如因链接泄露、学校系统变更或使用不当导致异常或损失，需自行承担。';
 
   @override
   String get campusCardChangeLink => '更换一卡通链接';
@@ -2766,19 +2766,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get campusCardPinToHome => '固定到桌面';
 
   @override
-  String get campusCardPinUnsupported => '当前桌面不支持直接固定，可长按 BITree 图标将「付款码」拖到桌面。';
+  String get campusCardPinUnsupported =>
+      '当前桌面不支持直接固定，可长按 BITree 图标将「北理一卡通」拖到桌面。';
 
   @override
   String get campusCardAddTile => '添加到快捷磁贴';
 
   @override
-  String get campusCardTileAdded => '已添加「付款码」快捷磁贴';
+  String get campusCardTileAdded => '已添加「北理一卡通」快捷磁贴';
 
   @override
   String get campusCardTileAlreadyAdded => '快捷磁贴已添加';
 
   @override
-  String get campusCardTileManualHint => '请下拉状态栏编辑磁贴，手动添加「付款码」。';
+  String get campusCardTileManualHint => '请下拉状态栏编辑磁贴，手动添加「北理一卡通」。';
 
   @override
   String get campusCardQrSemantics => '一卡通付款二维码，点击刷新';

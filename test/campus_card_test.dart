@@ -346,6 +346,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('保存并获取付款码'), findsOneWidget);
+        expect(find.text('免责声明'), findsOneWidget);
         await tester.enterText(find.byType(TextField), 'not a link');
         await tester.tap(find.text('保存并获取付款码'));
         await tester.pumpAndSettle();
@@ -376,7 +377,9 @@ void main() {
         await tester.tap(find.text('添加到快捷磁贴'));
         await tester.pumpAndSettle();
         expect(platform.tileCalls, 1);
-        expect(find.text('已添加「付款码」快捷磁贴'), findsOneWidget);
+        expect(find.text('已添加「北理一卡通」快捷磁贴'), findsOneWidget);
+        await tester.ensureVisible(find.text('免责声明'));
+        expect(find.text('免责声明'), findsOneWidget);
 
         await tester.pumpWidget(_testApp(const SizedBox.shrink()));
         await tester.pumpAndSettle();

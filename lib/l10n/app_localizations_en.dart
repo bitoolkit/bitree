@@ -2824,11 +2824,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String campusCardAutoRefreshIn(int seconds) {
-    return 'Auto-refreshes in ${seconds}s';
+    return 'Auto-refreshes in ${seconds}s, tap code to refresh';
   }
-
-  @override
-  String get campusCardTapToRefresh => 'Tap code to refresh';
 
   @override
   String get campusCardExpired => 'Code expired. Refresh to continue.';
@@ -2867,8 +2864,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get campusCardVerifying => 'Verifying…';
 
   @override
-  String get campusCardSecurityNote =>
-      'This link acts as your campus card credential. It stays in local secure storage and connects directly to the school server. Do not share it.';
+  String get campusCardDisclaimerTitle => 'Disclaimer';
+
+  @override
+  String get campusCardDisclaimerBody =>
+      'This feature is an unofficial third-party tool not affiliated with Beijing Institute of Technology or DingTalk. Your link acts as your campus card credential, stays in local secure storage, and connects directly to the school server. Do not share it; you are responsible for any loss or disruption from link disclosure, school system changes, or misuse.';
 
   @override
   String get campusCardChangeLink => 'Change campus card link';
@@ -2897,13 +2897,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get campusCardPinUnsupported =>
-      'Your launcher does not support pinning. Long-press the BITree icon and drag “Pay code” to the home screen.';
+      'Your launcher does not support pinning. Long-press the BITree icon and drag “BIT Card” to the home screen.';
 
   @override
   String get campusCardAddTile => 'Add Quick Settings tile';
 
   @override
-  String get campusCardTileAdded => 'Added “Pay code” Quick Settings tile';
+  String get campusCardTileAdded => 'Added “BIT Card” Quick Settings tile';
 
   @override
   String get campusCardTileAlreadyAdded =>
@@ -2911,7 +2911,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get campusCardTileManualHint =>
-      'Pull down Quick Settings, edit tiles, and add “Pay code”.';
+      'Pull down Quick Settings, edit tiles, and add “BIT Card”.';
 
   @override
   String get campusCardQrSemantics =>

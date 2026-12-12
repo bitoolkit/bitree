@@ -1998,7 +1998,7 @@
       }
     }
   },
-  "campusCardAutoRefreshIn": "Auto-refreshes in {seconds}s",
+  "campusCardAutoRefreshIn": "Auto-refreshes in {seconds}s, tap code to refresh",
   "@campusCardAutoRefreshIn": {
     "placeholders": {
       "seconds": {
@@ -2006,7 +2006,6 @@
       }
     }
   },
-  "campusCardTapToRefresh": "Tap code to refresh",
   "campusCardExpired": "Code expired. Refresh to continue.",
   "campusCardSetupStepOpen": "Open DingTalk and go to the Campus Card page.",
   "campusCardSetupStepCopy": "Tap “···” in the top-right corner and choose “Copy link”.",
@@ -2018,7 +2017,8 @@
   "campusCardSaveAndShow": "Save and show code",
   "campusCardSaveLink": "Save link",
   "campusCardVerifying": "Verifying…",
-  "campusCardSecurityNote": "This link acts as your campus card credential. It stays in local secure storage and connects directly to the school server. Do not share it.",
+  "campusCardDisclaimerTitle": "Disclaimer",
+  "campusCardDisclaimerBody": "This feature is an unofficial third-party tool not affiliated with Beijing Institute of Technology or DingTalk. Your link acts as your campus card credential, stays in local secure storage, and connects directly to the school server. Do not share it; you are responsible for any loss or disruption from link disclosure, school system changes, or misuse.",
   "campusCardChangeLink": "Change campus card link",
   "campusCardClearLink": "Clear campus card link",
   "campusCardClearConfirmTitle": "Clear campus card link?",
@@ -2027,11 +2027,11 @@
   "campusCardLinkSaved": "Saved campus card link",
   "campusCardQuickAccess": "Quick access",
   "campusCardPinToHome": "Pin to home screen",
-  "campusCardPinUnsupported": "Your launcher does not support pinning. Long-press the BITree icon and drag “Pay code” to the home screen.",
+  "campusCardPinUnsupported": "Your launcher does not support pinning. Long-press the BITree icon and drag “BIT Card” to the home screen.",
   "campusCardAddTile": "Add Quick Settings tile",
-  "campusCardTileAdded": "Added “Pay code” Quick Settings tile",
+  "campusCardTileAdded": "Added “BIT Card” Quick Settings tile",
   "campusCardTileAlreadyAdded": "Quick Settings tile is already added",
-  "campusCardTileManualHint": "Pull down Quick Settings, edit tiles, and add “Pay code”.",
+  "campusCardTileManualHint": "Pull down Quick Settings, edit tiles, and add “BIT Card”.",
   "campusCardQrSemantics": "Campus card payment QR code, tap to refresh",
   "campusCardErrorInvalidLink": "No valid openid found. Paste the full link copied from DingTalk Campus Card.",
   "campusCardErrorAuth": "Could not load payment code. The link may have expired; copy it from DingTalk again.",

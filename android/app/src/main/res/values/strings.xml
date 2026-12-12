@@ -8,7 +8,7 @@
     <string name="widget_today_empty">今天没有安排</string>
     <string name="widget_finished">今天的安排已结束</string>
     <string name="widget_tomorrow_empty">今天的安排已结束\n明天没有安排</string>
-    <string name="campus_card_shortcut_short">付款码</string>
-    <string name="campus_card_shortcut_long">一卡通付款码</string>
-    <string name="campus_card_tile_label">付款码</string>
+    <string name="campus_card_shortcut_short">北理一卡通</string>
+    <string name="campus_card_shortcut_long">北理一卡通付款码</string>
+    <string name="campus_card_tile_label">北理一卡通</string>
 </resources>
