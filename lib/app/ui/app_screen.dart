@@ -86,6 +86,10 @@ class _AppScreenState extends State<AppScreen> {
             builder: (_) => CampusCardScreen(
               controller: widget.controller.campusCard,
               platform: widget.controller.campusCardPlatform,
+              disclaimerAccepted:
+                  widget.controller.settings.campusCardDisclaimerAccepted,
+              onAcceptDisclaimer:
+                  widget.controller.settings.acceptCampusCardDisclaimer,
             ),
           ),
         )

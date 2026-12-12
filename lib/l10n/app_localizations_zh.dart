@@ -2742,6 +2742,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '本功能为个人制作的第三方工具，与北京理工大学、钉钉均无关联。链接相当于你的一卡通凭证，仅保存在本机安全存储中并直连学校一卡通服务器，请勿分享给他人；如因链接泄露、学校系统变更或使用不当导致异常或损失，需自行承担。';
 
   @override
+  String get campusCardDisclaimerDecline => '退出';
+
+  @override
+  String get campusCardDisclaimerAccept => '我已了解并继续';
+
+  @override
   String get campusCardChangeLink => '更换一卡通链接';
 
   @override

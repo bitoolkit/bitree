@@ -69,6 +69,8 @@ class AppSettingsController extends ChangeNotifier {
   bool _widgetUseSystemPalette = false;
   bool _globalUseSystemPalette = false;
   bool _globalPaletteChosen = false;
+  bool _campusCardDisclaimerAccepted = false;
+  bool _campusCardDisclaimerChosen = false;
   bool _disposed = false;
   int _paletteRequest = 0;
 
@@ -77,6 +79,7 @@ class AppSettingsController extends ChangeNotifier {
   bool get developerMode => _developerMode;
   bool get widgetUseSystemPalette => _widgetUseSystemPalette;
   bool get globalUseSystemPalette => _globalUseSystemPalette;
+  bool get campusCardDisclaimerAccepted => _campusCardDisclaimerAccepted;
   SystemPalette? get systemPalette =>
       _globalUseSystemPalette ? _systemPalette : null;
 
@@ -114,6 +117,7 @@ class AppSettingsController extends ChangeNotifier {
       _loadAgendaLayoutDays(),
       _loadAgendaEventInfoBar(),
       _loadAgendaLaneCompaction(),
+      _loadCampusCardDisclaimerAccepted(),
     ]);
     _notify();
   }
@@ -279,6 +283,30 @@ class AppSettingsController extends ChangeNotifier {
       _notify();
     } catch (failure, stack) {
       AppDiagnostics.instance.report('保存语言设置', failure, stack);
+    }
+  }
+
+  Future<void> _loadCampusCardDisclaimerAccepted() async {
+    try {
+      final accepted =
+          await _preferences.getBool('campusCardDisclaimerAccepted') ?? false;
+      if (!_campusCardDisclaimerChosen && !_disposed) {
+        _campusCardDisclaimerAccepted = accepted;
+      }
+    } catch (failure, stack) {
+      AppDiagnostics.instance.report('读取一卡通免责声明状态', failure, stack);
+    }
+  }
+
+  Future<void> acceptCampusCardDisclaimer() async {
+    _campusCardDisclaimerChosen = true;
+    if (_campusCardDisclaimerAccepted) return;
+    _campusCardDisclaimerAccepted = true;
+    _notify();
+    try {
+      await _preferences.setBool('campusCardDisclaimerAccepted', true);
+    } catch (failure, stack) {
+      AppDiagnostics.instance.report('保存一卡通免责声明状态', failure, stack);
     }
   }
 

@@ -26,6 +26,7 @@ class ToolsScreen extends StatelessWidget {
       controller.academics,
       controller.agenda,
       controller.campusCard,
+      controller.settings,
     ]),
     builder: (context, _) => _build(context),
   );
@@ -97,6 +98,8 @@ class ToolsScreen extends StatelessWidget {
         page: CampusCardScreen(
           controller: controller.campusCard,
           platform: controller.campusCardPlatform,
+          disclaimerAccepted: controller.settings.campusCardDisclaimerAccepted,
+          onAcceptDisclaimer: controller.settings.acceptCampusCardDisclaimer,
         ),
       ),
       (

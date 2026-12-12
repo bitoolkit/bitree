@@ -316,6 +316,60 @@ void main() {
   });
 
   group('CampusCardScreen', () {
+    testWidgets('shows disclaimer modal on first open and pops when declined', (
+      tester,
+    ) async {
+      final controller = CampusCardController(
+        storage: MemoryCampusCardStorage('VALID_OPENID_123456'),
+        client: _FakeCampusCardClient((_) async => _sampleCode()),
+      );
+      final platform = _FakeCampusCardPlatform();
+      var accepted = false;
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        _testApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: FilledButton(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => CampusCardScreen(
+                      controller: controller,
+                      platform: platform,
+                      disclaimerAccepted: accepted,
+                      onAcceptDisclaimer: () async => accepted = true,
+                    ),
+                  ),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(platform.brightnessCalls, isEmpty);
+
+      // Declining closes the campus card route.
+      await tester.tap(find.text('退出'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CampusCardScreen), findsNothing);
+      expect(accepted, isFalse);
+
+      // Accepting stays on the page, boosts brightness, and persists acceptance.
+      await tester.tap(find.text('打开'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('我已了解并继续'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CampusCardScreen), findsOneWidget);
+      expect(accepted, isTrue);
+      expect(platform.brightnessCalls, [true]);
+    });
+
     testWidgets(
       'sets up link, displays QR and balance, boosts brightness, and triggers quick actions',
       (tester) async {
@@ -339,6 +393,7 @@ void main() {
             CampusCardScreen(
               controller: controller,
               platform: platform,
+              disclaimerAccepted: true,
               clock: () => now,
             ),
           ),
@@ -414,6 +469,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(CampusCardScreen), findsOneWidget);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.tap(find.text('我已了解并继续'));
+        await tester.pumpAndSettle();
+        expect(appController.settings.campusCardDisclaimerAccepted, isTrue);
 
         platform.triggerOpen();
         await tester.pumpAndSettle();
@@ -426,6 +485,7 @@ void main() {
         platform.triggerOpen();
         await tester.pumpAndSettle();
         expect(find.byType(CampusCardScreen), findsOneWidget);
+        expect(find.byType(AlertDialog), findsNothing);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

@@ -20,11 +20,15 @@ class CampusCardScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.platform,
+    this.disclaimerAccepted = false,
+    this.onAcceptDisclaimer,
     this.clock,
   });
 
   final CampusCardController controller;
   final CampusCardPlatform platform;
+  final bool disclaimerAccepted;
+  final Future<void> Function()? onAcceptDisclaimer;
   final DateTime Function()? clock;
 
   @override
@@ -36,6 +40,8 @@ class _CampusCardScreenState extends State<CampusCardScreen>
   final _setupTextController = TextEditingController();
   CampusCardCapabilities _capabilities = CampusCardCapabilities.unsupported;
   Timer? _ticker;
+  late bool _disclaimerAccepted;
+  bool _disclaimerPrompted = false;
   bool _resumed = true;
   bool _brightnessBoosted = false;
   bool _verifyingSetup = false;
@@ -46,8 +52,14 @@ class _CampusCardScreenState extends State<CampusCardScreen>
   @override
   void initState() {
     super.initState();
+    _disclaimerAccepted = widget.disclaimerAccepted;
     WidgetsBinding.instance.addObserver(this);
     widget.controller.addListener(_onControllerChanged);
+    if (!_disclaimerAccepted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_promptDisclaimer());
+      });
+    }
     unawaited(_init());
   }
 
@@ -59,13 +71,64 @@ class _CampusCardScreenState extends State<CampusCardScreen>
     setState(() => _capabilities = capabilities);
     _syncBrightness();
     _syncTicker();
-    if (widget.controller.hasLink) {
-      final code = widget.controller.code;
-      if (code == null ||
-          _now().difference(code.fetchedAt) >= const Duration(seconds: 15)) {
-        unawaited(widget.controller.refresh());
-      }
+    if (_disclaimerAccepted) _refreshIfStale();
+  }
+
+  void _refreshIfStale() {
+    if (!widget.controller.hasLink || widget.controller.loading) return;
+    final code = widget.controller.code;
+    if (code == null ||
+        _now().difference(code.fetchedAt) >= const Duration(seconds: 15)) {
+      unawaited(widget.controller.refresh());
     }
+  }
+
+  Future<void> _promptDisclaimer() async {
+    if (_disclaimerAccepted || _disclaimerPrompted || !mounted) return;
+    _disclaimerPrompted = true;
+    final accepted = await showAppDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        final scheme = Theme.of(dialogContext).colorScheme;
+        return AppDialog(
+          title: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: scheme.error, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.campusCardDisclaimerTitle,
+                  style: TextStyle(color: scheme.error),
+                ),
+              ),
+            ],
+          ),
+          content: Text(l10n.campusCardDisclaimerBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.campusCardDisclaimerDecline),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.campusCardDisclaimerAccept),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) return;
+    if (accepted != true) {
+      unawaited(Navigator.of(context).maybePop());
+      return;
+    }
+    setState(() => _disclaimerAccepted = true);
+    unawaited(widget.onAcceptDisclaimer?.call());
+    _syncBrightness();
+    _syncTicker();
+    _refreshIfStale();
   }
 
   @override
@@ -74,14 +137,8 @@ class _CampusCardScreenState extends State<CampusCardScreen>
     _resumed = state == AppLifecycleState.resumed;
     _syncBrightness();
     _syncTicker();
-    if (!wasResumed && _resumed && widget.controller.hasLink) {
-      final code = widget.controller.code;
-      if (!widget.controller.loading &&
-          (code == null ||
-              _now().difference(code.fetchedAt) >=
-                  const Duration(seconds: 15))) {
-        unawaited(widget.controller.refresh());
-      }
+    if (!wasResumed && _resumed && _disclaimerAccepted) {
+      _refreshIfStale();
     }
   }
 
@@ -91,14 +148,16 @@ class _CampusCardScreenState extends State<CampusCardScreen>
   }
 
   void _syncBrightness() {
-    final shouldBoost = _resumed && widget.controller.hasLink;
+    final shouldBoost =
+        _resumed && _disclaimerAccepted && widget.controller.hasLink;
     if (shouldBoost == _brightnessBoosted) return;
     _brightnessBoosted = shouldBoost;
     unawaited(widget.platform.setMaxBrightness(shouldBoost));
   }
 
   void _syncTicker() {
-    final shouldTick = _resumed && widget.controller.hasLink;
+    final shouldTick =
+        _resumed && _disclaimerAccepted && widget.controller.hasLink;
     if (!shouldTick) {
       _ticker?.cancel();
       _ticker = null;
@@ -580,27 +639,47 @@ class _CampusCardScreenState extends State<CampusCardScreen>
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.campusCardDisclaimerTitle,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+    final dark = theme.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.errorContainer.withValues(alpha: dark ? 0.36 : 0.45),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: scheme.error.withValues(alpha: dark ? 0.5 : 0.35),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 17,
+                  color: scheme.error,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  l10n.campusCardDisclaimerTitle,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.campusCardDisclaimerBody,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              height: 1.5,
+            const SizedBox(height: 6),
+            Text(
+              l10n.campusCardDisclaimerBody,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onErrorContainer,
+                height: 1.5,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

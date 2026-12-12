@@ -2871,6 +2871,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'This feature is an unofficial third-party tool not affiliated with Beijing Institute of Technology or DingTalk. Your link acts as your campus card credential, stays in local secure storage, and connects directly to the school server. Do not share it; you are responsible for any loss or disruption from link disclosure, school system changes, or misuse.';
 
   @override
+  String get campusCardDisclaimerDecline => 'Leave';
+
+  @override
+  String get campusCardDisclaimerAccept => 'I understand';
+
+  @override
   String get campusCardChangeLink => 'Change campus card link';
 
   @override
