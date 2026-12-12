@@ -104,19 +104,16 @@ class SettingsScreen extends StatelessWidget {
       color: scheme.outlineVariant.withValues(alpha: 0.45),
     );
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final palette = controller.settings.paletteFor(Theme.of(context).brightness);
+    final palette = controller.settings.paletteFor(
+      Theme.of(context).brightness,
+    );
     final activePalette = palette?.name ?? l10n.defaultPalette;
-    final swatchColors = palette?.previewAccents ??
-        [
-          scheme.primary,
-          const Color(0xFF1A5998),
-          const Color(0xFF026947),
-        ];
+    final swatchColors =
+        palette?.previewAccents ??
+        [scheme.primary, const Color(0xFF1A5998), const Color(0xFF026947)];
 
     Widget cardGroup(List<Widget> children, {bool dividers = true}) => Material(
-      color: dark
-          ? scheme.surfaceContainerLow
-          : scheme.surfaceContainerLowest,
+      color: dark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
       elevation: dark ? 0 : 0.4,
       shadowColor: Colors.black.withValues(alpha: 0.06),
       shape: RoundedRectangleBorder(
@@ -267,7 +264,10 @@ class SettingsScreen extends StatelessWidget {
                     subtitle: Text(
                       localizedTerm(l10n, controller.timetable.schedule!.term),
                     ),
-                    trailing: AppMenuArrow(isOpen: isOpen),
+                    trailing: SizedBox.square(
+                      dimension: 20,
+                      child: Center(child: AppMenuArrow(isOpen: isOpen)),
+                    ),
                     onTap: controller.timetable.busy
                         ? null
                         : () => isOpen ? menu.close() : menu.open(),
@@ -293,7 +293,9 @@ class SettingsScreen extends StatelessWidget {
           section(l10n.settingsLocalAgenda, [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: AgendaLayoutDaysSettingsTile(settings: controller.settings),
+              child: AgendaLayoutDaysSettingsTile(
+                settings: controller.settings,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -386,18 +388,26 @@ class SettingsScreen extends StatelessWidget {
             ),
             ListTile(
               contentPadding: tilePadding,
-              leading: const Icon(Icons.system_update_outlined),
+              leading: checkingForUpdates
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Center(
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  : const Icon(Icons.system_update_outlined),
               title: Text(
                 checkingForUpdates
                     ? l10n.settingsCheckingUpdates
                     : l10n.settingsCheckUpdates,
               ),
               trailing: checkingForUpdates
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const SizedBox(width: 20, height: 20)
                   : const Icon(Icons.chevron_right_rounded, size: 20),
               onTap: checkingForUpdates ? null : onCheckForUpdates,
             ),
