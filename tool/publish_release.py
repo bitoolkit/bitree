@@ -116,7 +116,7 @@ def github(path):
 
 
 def find_release(endpoint, tag):
-    release = find_release(endpoint, tag)
+    release = github(f"{endpoint}/releases/tags/{tag}")
     if release is not None:
         return release
     for candidate in github(f"{endpoint}/releases?per_page=100") or []:
