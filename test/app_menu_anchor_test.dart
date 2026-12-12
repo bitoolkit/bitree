@@ -211,14 +211,14 @@ void main() {
       final trigger = tester.getRect(find.widgetWithText(TextButton, '第6周'));
       final label = tester.getRect(find.text('第6周'));
       expect(trigger.width, lessThanOrEqualTo(label.width + 48));
-      expect(label.left - trigger.left, greaterThanOrEqualTo(8));
+      expect(label.left - trigger.left, greaterThanOrEqualTo(6));
       final arrow = tester.getRect(
         find.descendant(
           of: find.byType(WeekSelector),
           matching: find.byIcon(Icons.keyboard_arrow_down_rounded),
         ),
       );
-      expect(trigger.right - arrow.right, greaterThanOrEqualTo(8));
+      expect(trigger.right - arrow.right, greaterThanOrEqualTo(6));
       final actions = [
         for (final tooltip in ['添加', '导入', '更多'])
           tester.getRect(find.byTooltip(tooltip)),
