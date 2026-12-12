@@ -16,9 +16,14 @@ import '../../wencui/ui/wencui_map_screen.dart';
 import '../controller.dart';
 
 class ToolsScreen extends StatelessWidget {
-  const ToolsScreen({super.key, required this.controller});
+  const ToolsScreen({
+    super.key,
+    required this.controller,
+    this.onOpenCampusCard,
+  });
 
   final AppController controller;
+  final VoidCallback? onOpenCampusCard;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -67,24 +72,28 @@ class ToolsScreen extends StatelessWidget {
         summary: gradesSummary,
         icon: Icons.school_outlined,
         page: GradesScreen(controller: controller),
+        onTap: null,
       ),
       (
         title: l10n.creditProgress,
         summary: creditsSummary,
         icon: Icons.checklist_rounded,
         page: CreditProgressScreen(controller: controller),
+        onTap: null,
       ),
       (
         title: l10n.examScheduleTool,
         summary: examSummary,
         icon: Icons.event_available_outlined,
         page: ExamsScreen(controller: controller),
+        onTap: null,
       ),
       (
         title: l10n.gradeSimulation,
         summary: null,
         icon: Icons.calculate_outlined,
         page: GradeSimulationScreen(controller: controller),
+        onTap: null,
       ),
     ];
     final cardBalance = controller.campusCard.code?.balance;
@@ -101,6 +110,7 @@ class ToolsScreen extends StatelessWidget {
           disclaimerAccepted: controller.settings.campusCardDisclaimerAccepted,
           onAcceptDisclaimer: controller.settings.acceptCampusCardDisclaimer,
         ),
+        onTap: onOpenCampusCard,
       ),
       (
         title: l10n.emptyClassroomQuery,
@@ -111,18 +121,29 @@ class ToolsScreen extends StatelessWidget {
           school: controller.school,
           timetable: controller.timetable,
         ),
+        onTap: null,
       ),
       (
         title: l10n.wencuiMap,
         summary: null,
         icon: Icons.map_outlined,
         page: WencuiMapScreen(timetable: controller.timetable),
+        onTap: null,
       ),
     ];
 
     Widget buildSection(
       String header,
-      List<({String title, String? summary, IconData icon, Widget page})> items,
+      List<
+        ({
+          String title,
+          String? summary,
+          IconData icon,
+          Widget page,
+          VoidCallback? onTap,
+        })
+      >
+      items,
     ) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -193,9 +214,11 @@ class ToolsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  onTap: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(builder: (_) => items[i].page),
-                  ),
+                  onTap:
+                      items[i].onTap ??
+                      () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(builder: (_) => items[i].page),
+                      ),
                 ),
               ],
             ],

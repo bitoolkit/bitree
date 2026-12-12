@@ -12,6 +12,7 @@ class MainActivity : FlutterActivity() {
     private var themeChannel: MethodChannel? = null
     private var campusCardChannel: MethodChannel? = null
     private var pendingLaunchTarget: String? = null
+    private var dartReady = false
     private var savedBrightness: Float? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,7 +26,7 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         if (intent.action == CampusCardShortcuts.ACTION_OPEN_CAMPUS_CARD) {
             val channel = campusCardChannel
-            if (channel != null) {
+            if (dartReady && channel != null) {
                 channel.invokeMethod("open", null)
             } else {
                 pendingLaunchTarget = "campus_card"
@@ -83,6 +84,7 @@ class MainActivity : FlutterActivity() {
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "takeLaunchTarget" -> {
+                        dartReady = true
                         val target = pendingLaunchTarget
                         pendingLaunchTarget = null
                         result.success(target)
@@ -113,6 +115,7 @@ class MainActivity : FlutterActivity() {
         themeChannel = null
         campusCardChannel?.setMethodCallHandler(null)
         campusCardChannel = null
+        dartReady = false
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

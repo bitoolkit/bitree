@@ -24,16 +24,24 @@ object CampusCardShortcuts {
             )
         }
 
+    fun shortcutIntent(context: Context): Intent =
+        Intent(context, CampusCardShortcutActivity::class.java).apply {
+            action = ACTION_OPEN_CAMPUS_CARD
+        }
+
     fun shortcutInfo(context: Context): ShortcutInfoCompat =
         ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
             .setShortLabel(context.getString(R.string.campus_card_shortcut_short))
             .setLongLabel(context.getString(R.string.campus_card_shortcut_long))
             .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_campus_card))
-            .setIntent(launchIntent(context))
+            .setIntent(shortcutIntent(context))
             .build()
 
     fun syncDynamicShortcuts(context: Context) {
-        ShortcutManagerCompat.setDynamicShortcuts(context, listOf(shortcutInfo(context)))
+        val shortcuts = listOf(shortcutInfo(context))
+        ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+        // Also refresh any existing pinned home screen shortcuts with the latest label & trampoline intent.
+        ShortcutManagerCompat.updateShortcuts(context, shortcuts)
     }
 
     fun isPinSupported(context: Context): Boolean =

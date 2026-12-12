@@ -166,7 +166,10 @@ class _AppScreenState extends State<AppScreen> {
             else
               const SizedBox.shrink(),
             if (_visitedTabs.contains(2))
-              ToolsScreen(controller: widget.controller)
+              ToolsScreen(
+                controller: widget.controller,
+                onOpenCampusCard: _openCampusCard,
+              )
             else
               const SizedBox.shrink(),
             if (_visitedTabs.contains(3))
