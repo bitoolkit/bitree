@@ -6,6 +6,7 @@ import '../../academics/ui/exams_screen.dart';
 import '../../academics/ui/grade_simulation_screen.dart';
 import '../../academics/ui/grades_screen.dart';
 import '../../agenda/model.dart';
+import '../../campus_card/ui/campus_card_screen.dart';
 import '../../classrooms/ui/classroom_screen.dart';
 import '../../core/time.dart';
 import '../../l10n/l10n.dart';
@@ -21,7 +22,11 @@ class ToolsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([controller.academics, controller.agenda]),
+    listenable: Listenable.merge([
+      controller.academics,
+      controller.agenda,
+      controller.campusCard,
+    ]),
     builder: (context, _) => _build(context),
   );
 
@@ -81,7 +86,19 @@ class ToolsScreen extends StatelessWidget {
         page: GradeSimulationScreen(controller: controller),
       ),
     ];
+    final cardBalance = controller.campusCard.code?.balance;
     final campusTools = [
+      (
+        title: l10n.campusCardPay,
+        summary: cardBalance == null
+            ? null
+            : l10n.campusCardBalanceAmount(cardBalance),
+        icon: Icons.qr_code_2_rounded,
+        page: CampusCardScreen(
+          controller: controller.campusCard,
+          platform: controller.campusCardPlatform,
+        ),
+      ),
       (
         title: l10n.emptyClassroomQuery,
         summary: null,

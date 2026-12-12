@@ -7,6 +7,7 @@ import '../../agenda/model.dart';
 import '../../agenda/ui/agenda_detail.dart';
 import '../../agenda/ui/calendar_screen.dart';
 import '../../agenda/ui/timeline_colors.dart';
+import '../../campus_card/ui/campus_card_screen.dart';
 import '../../core/diagnostics.dart';
 import '../../l10n/formats.dart';
 import '../../l10n/l10n.dart';
@@ -44,6 +45,7 @@ class _AppScreenState extends State<AppScreen> {
   final Set<int> _visitedTabs = {0};
   bool _checkingUpdates = false;
   bool _started = false;
+  bool _campusCardOpen = false;
   late final StreamSubscription<String> _errors;
 
   @override
@@ -52,8 +54,42 @@ class _AppScreenState extends State<AppScreen> {
     _errors = AppDiagnostics.instance.messages.listen((message) {
       if (mounted) showAppNotice(context, message);
     });
+    widget.controller.campusCardPlatform.watchOpenRequests(_openCampusCard);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_openPendingCampusCard());
+    });
     widget.controller.addListener(_onReady);
     _onReady();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller.campusCardPlatform !=
+        widget.controller.campusCardPlatform) {
+      widget.controller.campusCardPlatform.watchOpenRequests(_openCampusCard);
+    }
+  }
+
+  Future<void> _openPendingCampusCard() async {
+    if (await widget.controller.campusCardPlatform.takePendingOpen()) {
+      _openCampusCard();
+    }
+  }
+
+  void _openCampusCard() {
+    if (!mounted || _campusCardOpen) return;
+    _campusCardOpen = true;
+    Navigator.of(context)
+        .push<void>(
+          MaterialPageRoute(
+            builder: (_) => CampusCardScreen(
+              controller: widget.controller.campusCard,
+              platform: widget.controller.campusCardPlatform,
+            ),
+          ),
+        )
+        .whenComplete(() => _campusCardOpen = false);
   }
 
   void _onReady() {

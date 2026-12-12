@@ -2677,4 +2677,132 @@ class AppLocalizationsZh extends AppLocalizations {
   String releaseVersion(String channel, String version) {
     return '$channel $version';
   }
+
+  @override
+  String get campusCardPay => '一卡通付款码';
+
+  @override
+  String get campusCardRefresh => '刷新付款码';
+
+  @override
+  String get campusCardRefreshing => '刷新中…';
+
+  @override
+  String get campusCardBalance => '余额';
+
+  @override
+  String campusCardBalanceAmount(String amount) {
+    return '¥$amount';
+  }
+
+  @override
+  String campusCardAutoRefreshIn(int seconds) {
+    return '$seconds 秒后自动刷新';
+  }
+
+  @override
+  String get campusCardTapToRefresh => '点击二维码刷新';
+
+  @override
+  String get campusCardExpired => '付款码已过期，请刷新';
+
+  @override
+  String get campusCardSetupStepOpen => '打开钉钉，进入「一卡通」页面。';
+
+  @override
+  String get campusCardSetupStepCopy => '点击右上角「···」，选择「复制链接」。';
+
+  @override
+  String get campusCardSetupStepPaste => '将链接粘贴到下方并保存。';
+
+  @override
+  String get campusCardLinkLabel => '钉钉一卡通链接';
+
+  @override
+  String get campusCardLinkHint =>
+      'https://dkykt.info.bit.edu.cn/home/openHomePage?openid=…';
+
+  @override
+  String get campusCardPaste => '粘贴';
+
+  @override
+  String get campusCardClipboardEmpty => '剪贴板里没有文本';
+
+  @override
+  String get campusCardSaveAndShow => '保存并获取付款码';
+
+  @override
+  String get campusCardSaveLink => '保存链接';
+
+  @override
+  String get campusCardVerifying => '验证中…';
+
+  @override
+  String get campusCardSecurityNote =>
+      '链接相当于你的一卡通凭证，仅保存在本机安全存储中，直连学校一卡通服务器，请勿分享给他人。';
+
+  @override
+  String get campusCardChangeLink => '更换一卡通链接';
+
+  @override
+  String get campusCardClearLink => '清除一卡通链接';
+
+  @override
+  String get campusCardClearConfirmTitle => '清除一卡通链接？';
+
+  @override
+  String get campusCardClearConfirmBody => '将从本机安全存储移除已保存的链接，之后需要重新从钉钉复制。';
+
+  @override
+  String get campusCardCleared => '已清除一卡通链接';
+
+  @override
+  String get campusCardLinkSaved => '已保存一卡通链接';
+
+  @override
+  String get campusCardQuickAccess => '快捷入口';
+
+  @override
+  String get campusCardPinToHome => '固定到桌面';
+
+  @override
+  String get campusCardPinUnsupported => '当前桌面不支持直接固定，可长按 BITree 图标将「付款码」拖到桌面。';
+
+  @override
+  String get campusCardAddTile => '添加到快捷磁贴';
+
+  @override
+  String get campusCardTileAdded => '已添加「付款码」快捷磁贴';
+
+  @override
+  String get campusCardTileAlreadyAdded => '快捷磁贴已添加';
+
+  @override
+  String get campusCardTileManualHint => '请下拉状态栏编辑磁贴，手动添加「付款码」。';
+
+  @override
+  String get campusCardQrSemantics => '一卡通付款二维码，点击刷新';
+
+  @override
+  String get campusCardErrorInvalidLink => '未找到有效的 openid，请粘贴从钉钉一卡通复制的完整链接。';
+
+  @override
+  String get campusCardErrorAuth => '获取付款码失败，链接可能已失效，请重新从钉钉复制。';
+
+  @override
+  String campusCardErrorAuthDetail(String detail) {
+    return '获取付款码失败（$detail），请重新从钉钉复制链接。';
+  }
+
+  @override
+  String get campusCardErrorNetwork => '网络连接失败，请检查网络后重试。';
+
+  @override
+  String get campusCardErrorTimeout => '请求超时，请检查网络后重试。';
+
+  @override
+  String get campusCardErrorStorage => '无法访问本机安全存储，请稍后重试。';
+
+  @override
+  String get campusCardRetry => '重试';
 }

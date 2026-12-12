@@ -3,7 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../academics/controller.dart';
 import '../agenda/controller.dart';
+import '../campus_card/controller.dart';
 import '../classrooms/repository.dart';
+import '../core/platform/campus_card_platform.dart';
 import '../core/platform/system_palette.dart';
 import '../mooc/controller.dart';
 import '../mooc/storage.dart';
@@ -29,12 +31,16 @@ class AppController extends ChangeNotifier {
     SystemPaletteSource? systemPaletteSource,
     Future<Map<String, CoursePalette>> Function()? coursePaletteLoader,
     MoocStorage? moocStorage,
+    CampusCardController? campusCard,
+    CampusCardPlatform? campusCardPlatform,
   }) : settings = AppSettingsController(
          preferences,
          systemPaletteSource: systemPaletteSource,
          coursePaletteLoader: coursePaletteLoader,
        ),
-       timetable = TimetableController(store) {
+       timetable = TimetableController(store),
+       campusCard = campusCard ?? CampusCardController(),
+       campusCardPlatform = campusCardPlatform ?? CampusCardPlatform() {
     this.school = SchoolController(
       service: school,
       storage: schoolStorage,
@@ -68,6 +74,8 @@ class AppController extends ChangeNotifier {
   final AcademicController academics;
   late final MoocController mooc;
   late final SyncController sync;
+  final CampusCardController campusCard;
+  final CampusCardPlatform campusCardPlatform;
   Future<void>? _firstFrameLoad;
   Future<void>? _fullLoad;
   bool _ready = false;
@@ -91,6 +99,7 @@ class AppController extends ChangeNotifier {
     await Future.wait<void>([
       school.loadAccount().then((_) => academics.load(school.username)),
       mooc.load(),
+      campusCard.load(),
       settings.loadCoursePalettes(),
       settings.syncWidgetPalettes(),
     ]);
@@ -108,6 +117,8 @@ class AppController extends ChangeNotifier {
     classroomRepository.dispose();
     school.dispose();
     mooc.dispose();
+    campusCard.dispose();
+    campusCardPlatform.dispose();
     timetable.dispose();
     agenda.dispose();
     academics.dispose();

@@ -4811,6 +4811,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{channel} {version}'**
   String releaseVersion(String channel, String version);
+
+  /// No description provided for @campusCardPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus card code'**
+  String get campusCardPay;
+
+  /// No description provided for @campusCardRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh payment code'**
+  String get campusCardRefresh;
+
+  /// No description provided for @campusCardRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing…'**
+  String get campusCardRefreshing;
+
+  /// No description provided for @campusCardBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get campusCardBalance;
+
+  /// No description provided for @campusCardBalanceAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'¥{amount}'**
+  String campusCardBalanceAmount(String amount);
+
+  /// No description provided for @campusCardAutoRefreshIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-refreshes in {seconds}s'**
+  String campusCardAutoRefreshIn(int seconds);
+
+  /// No description provided for @campusCardTapToRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap code to refresh'**
+  String get campusCardTapToRefresh;
+
+  /// No description provided for @campusCardExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired. Refresh to continue.'**
+  String get campusCardExpired;
+
+  /// No description provided for @campusCardSetupStepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open DingTalk and go to the Campus Card page.'**
+  String get campusCardSetupStepOpen;
+
+  /// No description provided for @campusCardSetupStepCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “···” in the top-right corner and choose “Copy link”.'**
+  String get campusCardSetupStepCopy;
+
+  /// No description provided for @campusCardSetupStepPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the link below and save.'**
+  String get campusCardSetupStepPaste;
+
+  /// No description provided for @campusCardLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DingTalk campus card link'**
+  String get campusCardLinkLabel;
+
+  /// No description provided for @campusCardLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://dkykt.info.bit.edu.cn/home/openHomePage?openid=…'**
+  String get campusCardLinkHint;
+
+  /// No description provided for @campusCardPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get campusCardPaste;
+
+  /// No description provided for @campusCardClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No text in clipboard'**
+  String get campusCardClipboardEmpty;
+
+  /// No description provided for @campusCardSaveAndShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and show code'**
+  String get campusCardSaveAndShow;
+
+  /// No description provided for @campusCardSaveLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Save link'**
+  String get campusCardSaveLink;
+
+  /// No description provided for @campusCardVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get campusCardVerifying;
+
+  /// No description provided for @campusCardSecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This link acts as your campus card credential. It stays in local secure storage and connects directly to the school server. Do not share it.'**
+  String get campusCardSecurityNote;
+
+  /// No description provided for @campusCardChangeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Change campus card link'**
+  String get campusCardChangeLink;
+
+  /// No description provided for @campusCardClearLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear campus card link'**
+  String get campusCardClearLink;
+
+  /// No description provided for @campusCardClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear campus card link?'**
+  String get campusCardClearConfirmTitle;
+
+  /// No description provided for @campusCardClearConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the saved link from local secure storage. You will need to copy it from DingTalk again.'**
+  String get campusCardClearConfirmBody;
+
+  /// No description provided for @campusCardCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared campus card link'**
+  String get campusCardCleared;
+
+  /// No description provided for @campusCardLinkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved campus card link'**
+  String get campusCardLinkSaved;
+
+  /// No description provided for @campusCardQuickAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get campusCardQuickAccess;
+
+  /// No description provided for @campusCardPinToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to home screen'**
+  String get campusCardPinToHome;
+
+  /// No description provided for @campusCardPinUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Your launcher does not support pinning. Long-press the BITree icon and drag “Pay code” to the home screen.'**
+  String get campusCardPinUnsupported;
+
+  /// No description provided for @campusCardAddTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Quick Settings tile'**
+  String get campusCardAddTile;
+
+  /// No description provided for @campusCardTileAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added “Pay code” Quick Settings tile'**
+  String get campusCardTileAdded;
+
+  /// No description provided for @campusCardTileAlreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Settings tile is already added'**
+  String get campusCardTileAlreadyAdded;
+
+  /// No description provided for @campusCardTileManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull down Quick Settings, edit tiles, and add “Pay code”.'**
+  String get campusCardTileManualHint;
+
+  /// No description provided for @campusCardQrSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus card payment QR code, tap to refresh'**
+  String get campusCardQrSemantics;
+
+  /// No description provided for @campusCardErrorInvalidLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid openid found. Paste the full link copied from DingTalk Campus Card.'**
+  String get campusCardErrorInvalidLink;
+
+  /// No description provided for @campusCardErrorAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load payment code. The link may have expired; copy it from DingTalk again.'**
+  String get campusCardErrorAuth;
+
+  /// No description provided for @campusCardErrorAuthDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load payment code ({detail}). Copy the link from DingTalk again.'**
+  String campusCardErrorAuthDetail(String detail);
+
+  /// No description provided for @campusCardErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network request failed. Check your connection and try again.'**
+  String get campusCardErrorNetwork;
+
+  /// No description provided for @campusCardErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out. Check your connection and try again.'**
+  String get campusCardErrorTimeout;
+
+  /// No description provided for @campusCardErrorStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access secure storage. Try again later.'**
+  String get campusCardErrorStorage;
+
+  /// No description provided for @campusCardRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get campusCardRetry;
 }
 
 class _AppLocalizationsDelegate

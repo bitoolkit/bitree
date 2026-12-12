@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="campus_card_shortcut_short">Pay code</string>
+    <string name="campus_card_shortcut_long">Campus card code</string>
+    <string name="campus_card_tile_label">Pay code</string>
+</resources>

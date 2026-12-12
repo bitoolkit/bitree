@@ -2804,4 +2804,144 @@ class AppLocalizationsEn extends AppLocalizations {
   String releaseVersion(String channel, String version) {
     return '$channel $version';
   }
+
+  @override
+  String get campusCardPay => 'Campus card code';
+
+  @override
+  String get campusCardRefresh => 'Refresh payment code';
+
+  @override
+  String get campusCardRefreshing => 'Refreshing…';
+
+  @override
+  String get campusCardBalance => 'Balance';
+
+  @override
+  String campusCardBalanceAmount(String amount) {
+    return '¥$amount';
+  }
+
+  @override
+  String campusCardAutoRefreshIn(int seconds) {
+    return 'Auto-refreshes in ${seconds}s';
+  }
+
+  @override
+  String get campusCardTapToRefresh => 'Tap code to refresh';
+
+  @override
+  String get campusCardExpired => 'Code expired. Refresh to continue.';
+
+  @override
+  String get campusCardSetupStepOpen =>
+      'Open DingTalk and go to the Campus Card page.';
+
+  @override
+  String get campusCardSetupStepCopy =>
+      'Tap “···” in the top-right corner and choose “Copy link”.';
+
+  @override
+  String get campusCardSetupStepPaste => 'Paste the link below and save.';
+
+  @override
+  String get campusCardLinkLabel => 'DingTalk campus card link';
+
+  @override
+  String get campusCardLinkHint =>
+      'https://dkykt.info.bit.edu.cn/home/openHomePage?openid=…';
+
+  @override
+  String get campusCardPaste => 'Paste';
+
+  @override
+  String get campusCardClipboardEmpty => 'No text in clipboard';
+
+  @override
+  String get campusCardSaveAndShow => 'Save and show code';
+
+  @override
+  String get campusCardSaveLink => 'Save link';
+
+  @override
+  String get campusCardVerifying => 'Verifying…';
+
+  @override
+  String get campusCardSecurityNote =>
+      'This link acts as your campus card credential. It stays in local secure storage and connects directly to the school server. Do not share it.';
+
+  @override
+  String get campusCardChangeLink => 'Change campus card link';
+
+  @override
+  String get campusCardClearLink => 'Clear campus card link';
+
+  @override
+  String get campusCardClearConfirmTitle => 'Clear campus card link?';
+
+  @override
+  String get campusCardClearConfirmBody =>
+      'This removes the saved link from local secure storage. You will need to copy it from DingTalk again.';
+
+  @override
+  String get campusCardCleared => 'Cleared campus card link';
+
+  @override
+  String get campusCardLinkSaved => 'Saved campus card link';
+
+  @override
+  String get campusCardQuickAccess => 'Quick access';
+
+  @override
+  String get campusCardPinToHome => 'Pin to home screen';
+
+  @override
+  String get campusCardPinUnsupported =>
+      'Your launcher does not support pinning. Long-press the BITree icon and drag “Pay code” to the home screen.';
+
+  @override
+  String get campusCardAddTile => 'Add Quick Settings tile';
+
+  @override
+  String get campusCardTileAdded => 'Added “Pay code” Quick Settings tile';
+
+  @override
+  String get campusCardTileAlreadyAdded =>
+      'Quick Settings tile is already added';
+
+  @override
+  String get campusCardTileManualHint =>
+      'Pull down Quick Settings, edit tiles, and add “Pay code”.';
+
+  @override
+  String get campusCardQrSemantics =>
+      'Campus card payment QR code, tap to refresh';
+
+  @override
+  String get campusCardErrorInvalidLink =>
+      'No valid openid found. Paste the full link copied from DingTalk Campus Card.';
+
+  @override
+  String get campusCardErrorAuth =>
+      'Could not load payment code. The link may have expired; copy it from DingTalk again.';
+
+  @override
+  String campusCardErrorAuthDetail(String detail) {
+    return 'Could not load payment code ($detail). Copy the link from DingTalk again.';
+  }
+
+  @override
+  String get campusCardErrorNetwork =>
+      'Network request failed. Check your connection and try again.';
+
+  @override
+  String get campusCardErrorTimeout =>
+      'Request timed out. Check your connection and try again.';
+
+  @override
+  String get campusCardErrorStorage =>
+      'Could not access secure storage. Try again later.';
+
+  @override
+  String get campusCardRetry => 'Retry';
 }

@@ -5,6 +5,8 @@ import 'package:bitree/agenda/controller.dart';
 import 'package:bitree/agenda/model.dart';
 import 'package:bitree/agenda/store.dart';
 import 'package:bitree/app/controller.dart';
+import 'package:bitree/campus_card/controller.dart';
+import 'package:bitree/campus_card/storage.dart';
 import 'package:bitree/mooc/credentials.dart';
 import 'package:bitree/mooc/storage.dart';
 import 'package:bitree/schedule/model.dart';
@@ -136,6 +138,8 @@ class TestAppController extends AppController {
     SharedPreferencesAsync? preferences,
     ScheduleStore? scheduleStore,
     AcademicStore? academicStore,
+    CampusCardController? campusCard,
+    super.campusCardPlatform,
     super.systemPaletteSource,
   }) : super(
          coursePaletteLoader: () async => testPalettes(),
@@ -148,6 +152,9 @@ class TestAppController extends AppController {
          moocStorage: moocStorage ?? MemoryMoocStorage(),
          agenda: agenda ?? AgendaController(MemoryAgendaStore(entries)),
          academics: AcademicController(academicStore ?? MemoryAcademicStore()),
+         campusCard:
+             campusCard ??
+             CampusCardController(storage: MemoryCampusCardStorage()),
        ) {
     addTearDown(dispose);
   }
@@ -168,4 +175,19 @@ class MemoryMoocStorage extends MoocStorage {
   Future<void> write(MoocAccount value) async => account = value;
   @override
   Future<void> clear() async => account = null;
+}
+
+class MemoryCampusCardStorage extends CampusCardStorage {
+  MemoryCampusCardStorage([this.openId]);
+
+  String? openId;
+
+  @override
+  Future<String?> readOpenId() async => openId;
+
+  @override
+  Future<void> saveOpenId(String value) async => openId = value;
+
+  @override
+  Future<void> clear() async => openId = null;
 }
